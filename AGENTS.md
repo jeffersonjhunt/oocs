@@ -51,8 +51,8 @@ Rules for any agent working on the One Off Computer System. The repos are listed
   LICENSE and NOTICE as they are. Keep the font's CC BY-SA credit.
 - The OOE logo is all rights reserved, not under the repos' licences.
 - Protected test material is never opened, listed, printed or named; tests use it only where their repo says.
-- Nothing private goes in a public repo: no host names, home paths, personal details or credentials. Every repo here
-  is mirrored publicly.
+- Nothing private goes in any repo here: no host names, home paths, personal details or credentials. Several are
+  mirrored publicly on GitHub (oo-1, oo-2, oodos, oofs, ooe-6502 and oocs), and any of the others may be later.
 
 ## Coordinating builders
 
