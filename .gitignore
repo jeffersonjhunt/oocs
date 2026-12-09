@@ -1,0 +1,5 @@
+build/
+*.log
+.DS_Store
+.sdlc-state.json
+.review-state.json

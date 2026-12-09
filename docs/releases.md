@@ -1,0 +1,63 @@
+# Releases
+
+How an OODOS release, and the site update that follows it, go out. Each step after preparation waits for the
+owner's word. `oodos`'s `hw/future/release-<v>.md` records are worked examples (2.3.1 and 2.4).
+
+## 1. Prepare (on the owner's word)
+
+1. A branch `release/<v>` in `oodos`, off `main`.
+2. The version and build: the banner, `VER` and `OS_VERSION` say it; the books' examples match.
+3. The record, `hw/future/release-<v>.md`: what's new for a user, the freeze check since the last release (only
+   additions, each with its interface version raised and its book entry), what a user or program of the last release
+   notices.
+4. **The full check**, once, in a fresh build folder, with a fresh seed; then the pinned `oobasic`'s tests against
+   the candidate.
+5. **The card**, from the candidate that passed, in a fresh build folder: `oodos2-<v>.img`, `.img.gz` and
+   `.sha256`. Boot that image on the current kit and check the release's features by hand, and files both ways with
+   the last release's card (on a copy).
+
+The coordinating session verifies the logs, the diff and the checksums before bringing it to the owner.
+
+## 2. Release (on the owner's word)
+
+1. Merge `release/<v>` into `main` (`--no-ff`), and tag the merge `oodos-<v>`, annotated.
+2. Upload to `https://assets.oneoffendeavors.com/oo-2/oodos/<v>/`: the `.img.gz`, the `.img` and the `.sha256`.
+3. Fetch them back over HTTPS and check them against the `.sha256`.
+4. Mark the record released and published, on `main`.
+
+### The latest pointer (proposed)
+
+Proposed with the Mac app's change to run the latest OODOS. **Not yet in use.**
+
+- `https://assets.oneoffendeavors.com/oo-2/oodos/latest.json`, the release's:
+
+  ```json
+  {
+    "version": "2.4",
+    "kit": "oo2/0.12",
+    "url": "https://assets.oneoffendeavors.com/oo-2/oodos/2.4/oodos2-2.4.img.gz",
+    "gzipSha256": "<the gzip's sha256>",
+    "imageSha256": "<the image's sha256>"
+  }
+  ```
+
+- **It is the very last write**, after the card is uploaded and verified; then it is fetched back and checked: it
+  parses, and its sums match the record.
+- Beside it, `oodos-v2-latest.img.gz`, a plain copy for people downloading by hand. Apps don't use it: it can't say
+  its own checksum or kit.
+- A release that needs a new kit also needs a Mac app that carries that kit. Until then, the app keeps the newest
+  card for its own kit, and says so.
+
+## 3. The site (on the owner's word)
+
+1. `ooe-6502`, a branch: `apps/web/ui/src/oo2-card.json` names the new card (URL and both sha256s), and the
+   end-to-end tests' version words follow. The emulator core is unchanged unless the release needs it.
+2. `ooe-site`, a branch: the OO-2 emulator vendored from that commit (`MACHINE=oo2 scripts/vendor-emulator.sh`),
+   and the OO-2 page's text for the release.
+3. The tests those files map to; the protected-material scan over the built site (a new match stops it).
+4. **Staging:** a dry run read, then the sync and invalidation; the pages, the OO-2's browser tests and the OO-1's
+   quick ones, and a look by hand.
+5. **Production, only on the owner's word:** the same build, the same dry run and sync, then the quick browser tests
+   on the live site.
+6. Then merge both branches, and record what is live and how to roll back (the previous site commit, rebuilt and
+   synced).

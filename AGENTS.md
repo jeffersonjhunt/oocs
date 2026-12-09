@@ -1,0 +1,68 @@
+# Working across the OOCS repositories
+
+Rules for any agent working on the One Off Computer System. The repos are listed in [README.md](README.md).
+
+## Whose rules
+
+- **Each repo's own AGENTS.md wins for its code**: its build, its tests, its interfaces and what is frozen. Read it
+  before changing anything there. These rules cover what crosses repos.
+- **The owner decides.** Interfaces that are frozen (OODOS 1.0's, OODOS 2.x's at each release, OOFS's format, the
+  kits) only grow; anything that would break a caller, or remove something, goes to the owner first, with why.
+- **Read-only here:** `oocc` has its own agent; requests for it go through the owner. `ooamp` is changed only when
+  the owner says so.
+
+## Branches, merges and remotes
+
+- Work on a branch, in its own worktree, never on `main` and never in another session's checkout.
+- **Merge only on the owner's word**, as `git merge --no-ff -F <message file>` from a clean, detached worktree of
+  the target, after checking that the branch and `main` are at the commits you verified.
+- Never force-push, rebase, amend or stash. Never delete a branch or a repo, and never move a tag.
+- `git add` named paths only. Commit messages say why; write them to a file and commit with `-F`.
+- **Gitea is `origin`.** GitHub is a mirror, synced daily by a job: never push to it.
+- A pin into another repo points at a commit on that repo's `main`: merge the pinned branch first, by a merge
+  commit, then the pin ([docs/repos-and-pins.md](docs/repos-and-pins.md)).
+
+## Testing, in proportion
+
+- While building, run only the suites the change touches.
+- **One gate per branch**, at its end (most repos: `tools/check.sh changed`). The full check runs for a release, once.
+- No mutation tests, must-fail cases, or pinned sizes, counts or times by default. A measurement is reported, not
+  pinned.
+- Never loosen a test to make it pass. If one fails, find out whether `main` fails it too, and say so.
+- Judge a run by its own log (its result line and exit status), not by a wrapper's exit code. Run gates one at a
+  time on a machine.
+- A content change (words, a card's name) is a small job: the tests it maps to, nothing more.
+
+## Releases and deploys
+
+- The order is in [docs/releases.md](docs/releases.md): prepare on a release branch, then merge, tag and publish on
+  the owner's word.
+- **Release binaries go to the assets site** (`assets.oneoffendeavors.com`), with a `.sha256` beside each, and are
+  fetched back and checked. Never to a repo's releases.
+- The website goes to staging first. **Production only on the owner's word**, from the coordinating session. Branches
+  are merged after production, not before.
+- Before any deploy, the site's build is scanned for protected material; a new match stops the deploy.
+
+## Content
+
+- No text or code from third-party manuals (Digital Research, Microsoft, IBM and others): write from the meaning,
+  in our own words.
+- `oobasic` is derived from Microsoft's MIT-licensed GW-BASIC: keep its "Derived" and "Partly derived" headers, its
+  LICENSE and NOTICE as they are. Keep the font's CC BY-SA credit.
+- The OOE logo is all rights reserved, not under the repos' licences.
+- Protected test material is never opened, listed, printed or named; tests use it only where their repo says.
+- Nothing private goes in a public repo: no host names, home paths, personal details or credentials. Every repo here
+  is mirrored publicly.
+
+## Coordinating builders
+
+The coordinating session plans, briefs builders, verifies them and brings the result to the owner.
+
+- **A brief stands alone:** the goal, what is already known or ruled out, the branch and worktree, the rules that
+  apply, what not to touch, and what to report.
+- **Verify, don't relay.** Read the diff, the test logs and any artefact's checksums yourself before telling the
+  owner something is ready.
+- **Report plainly** to the owner: what changed, how it was tested, what a user would notice, and a recommendation,
+  with the question for approval last.
+- Keep each repo's state current in the coordinator's notes: what is merged, what is running, what waits on the
+  owner.
