@@ -1,0 +1,322 @@
+{
+  "kit": "oocs-livery",
+  "version": "1.0.0",
+  "grid": 64,
+  "products": [
+    {
+      "id": "oocs",
+      "short": "OOCS",
+      "name": "One Off Computer System",
+      "group": "system",
+      "groupLabel": "Umbrella (OOCS)",
+      "plateText": "OO",
+      "plateColor": "#1B3A8C",
+      "textColor": "#FFFFFF",
+      "description": "The whole family",
+      "files": {
+        "svg": "icons/svg/oocs.svg",
+        "svgSmall": "icons/svg/oocs-small.svg",
+        "png": {
+          "16": "icons/png/oocs/oocs-16.png",
+          "24": "icons/png/oocs/oocs-24.png",
+          "32": "icons/png/oocs/oocs-32.png",
+          "48": "icons/png/oocs/oocs-48.png",
+          "64": "icons/png/oocs/oocs-64.png",
+          "128": "icons/png/oocs/oocs-128.png",
+          "256": "icons/png/oocs/oocs-256.png",
+          "512": "icons/png/oocs/oocs-512.png",
+          "1024": "icons/png/oocs/oocs-1024.png"
+        },
+        "ico": "icons/ico/oocs.ico",
+        "icns": "icons/macos/oocs.icns",
+        "macAppIconSet": "icons/macos/oocs.appiconset",
+        "macSvg": "icons/macos/oocs-macos.svg",
+        "ios1024": "icons/ios/oocs-ios-1024.png",
+        "retro": {
+          "24": "retro/oocs-24.png",
+          "32": "retro/oocs-32.png"
+        }
+      }
+    },
+    {
+      "id": "oo1",
+      "short": "OO-1",
+      "name": "One Off Micro Computer 1",
+      "group": "hardware",
+      "groupLabel": "Machines & cards",
+      "plateText": "1",
+      "plateColor": "#FBF8F1",
+      "textColor": "#141416",
+      "description": "8-bit \u00b7 6502",
+      "files": {
+        "svg": "icons/svg/oo1.svg",
+        "svgSmall": "icons/svg/oo1-small.svg",
+        "png": {
+          "16": "icons/png/oo1/oo1-16.png",
+          "24": "icons/png/oo1/oo1-24.png",
+          "32": "icons/png/oo1/oo1-32.png",
+          "48": "icons/png/oo1/oo1-48.png",
+          "64": "icons/png/oo1/oo1-64.png",
+          "128": "icons/png/oo1/oo1-128.png",
+          "256": "icons/png/oo1/oo1-256.png",
+          "512": "icons/png/oo1/oo1-512.png",
+          "1024": "icons/png/oo1/oo1-1024.png"
+        },
+        "ico": "icons/ico/oo1.ico",
+        "icns": "icons/macos/oo1.icns",
+        "macAppIconSet": "icons/macos/oo1.appiconset",
+        "macSvg": "icons/macos/oo1-macos.svg",
+        "ios1024": "icons/ios/oo1-ios-1024.png",
+        "retro": {
+          "24": "retro/oo1-24.png",
+          "32": "retro/oo1-32.png"
+        }
+      }
+    },
+    {
+      "id": "oo2",
+      "short": "OO-2",
+      "name": "One Off Micro Computer 2",
+      "group": "hardware",
+      "groupLabel": "Machines & cards",
+      "plateText": "2",
+      "plateColor": "#FBF8F1",
+      "textColor": "#141416",
+      "description": "16-bit \u00b7 65816",
+      "files": {
+        "svg": "icons/svg/oo2.svg",
+        "svgSmall": "icons/svg/oo2-small.svg",
+        "png": {
+          "16": "icons/png/oo2/oo2-16.png",
+          "24": "icons/png/oo2/oo2-24.png",
+          "32": "icons/png/oo2/oo2-32.png",
+          "48": "icons/png/oo2/oo2-48.png",
+          "64": "icons/png/oo2/oo2-64.png",
+          "128": "icons/png/oo2/oo2-128.png",
+          "256": "icons/png/oo2/oo2-256.png",
+          "512": "icons/png/oo2/oo2-512.png",
+          "1024": "icons/png/oo2/oo2-1024.png"
+        },
+        "ico": "icons/ico/oo2.ico",
+        "icns": "icons/macos/oo2.icns",
+        "macAppIconSet": "icons/macos/oo2.appiconset",
+        "macSvg": "icons/macos/oo2-macos.svg",
+        "ios1024": "icons/ios/oo2-ios-1024.png",
+        "retro": {
+          "24": "retro/oo2-24.png",
+          "32": "retro/oo2-32.png"
+        }
+      }
+    },
+    {
+      "id": "oo3",
+      "short": "OO-3",
+      "name": "One Off Micro Computer 3",
+      "group": "hardware",
+      "groupLabel": "Machines & cards",
+      "plateText": "3",
+      "plateColor": "#FBF8F1",
+      "textColor": "#141416",
+      "description": "32-bit \u00b7 future",
+      "files": {
+        "svg": "icons/svg/oo3.svg",
+        "svgSmall": "icons/svg/oo3-small.svg",
+        "png": {
+          "16": "icons/png/oo3/oo3-16.png",
+          "24": "icons/png/oo3/oo3-24.png",
+          "32": "icons/png/oo3/oo3-32.png",
+          "48": "icons/png/oo3/oo3-48.png",
+          "64": "icons/png/oo3/oo3-64.png",
+          "128": "icons/png/oo3/oo3-128.png",
+          "256": "icons/png/oo3/oo3-256.png",
+          "512": "icons/png/oo3/oo3-512.png",
+          "1024": "icons/png/oo3/oo3-1024.png"
+        },
+        "ico": "icons/ico/oo3.ico",
+        "icns": "icons/macos/oo3.icns",
+        "macAppIconSet": "icons/macos/oo3.appiconset",
+        "macSvg": "icons/macos/oo3-macos.svg",
+        "ios1024": "icons/ios/oo3-ios-1024.png",
+        "retro": {
+          "24": "retro/oo3-24.png",
+          "32": "retro/oo3-32.png"
+        }
+      }
+    },
+    {
+      "id": "ooap",
+      "short": "OOAP",
+      "name": "One Off Array Processor",
+      "group": "hardware",
+      "groupLabel": "Machines & cards",
+      "plateText": "AP",
+      "plateColor": "#FBF8F1",
+      "textColor": "#141416",
+      "description": "Array processor card",
+      "files": {
+        "svg": "icons/svg/ooap.svg",
+        "svgSmall": "icons/svg/ooap-small.svg",
+        "png": {
+          "16": "icons/png/ooap/ooap-16.png",
+          "24": "icons/png/ooap/ooap-24.png",
+          "32": "icons/png/ooap/ooap-32.png",
+          "48": "icons/png/ooap/ooap-48.png",
+          "64": "icons/png/ooap/ooap-64.png",
+          "128": "icons/png/ooap/ooap-128.png",
+          "256": "icons/png/ooap/ooap-256.png",
+          "512": "icons/png/ooap/ooap-512.png",
+          "1024": "icons/png/ooap/ooap-1024.png"
+        },
+        "ico": "icons/ico/ooap.ico",
+        "icns": "icons/macos/ooap.icns",
+        "macAppIconSet": "icons/macos/ooap.appiconset",
+        "macSvg": "icons/macos/ooap-macos.svg",
+        "ios1024": "icons/ios/ooap-ios-1024.png",
+        "retro": {
+          "24": "retro/ooap-24.png",
+          "32": "retro/ooap-32.png"
+        }
+      }
+    },
+    {
+      "id": "oodos",
+      "short": "OODOS",
+      "name": "One Off DOS",
+      "group": "software",
+      "groupLabel": "System software",
+      "plateText": "DOS",
+      "plateColor": "#141416",
+      "textColor": "#FFFFFF",
+      "description": "Disk operating system",
+      "files": {
+        "svg": "icons/svg/oodos.svg",
+        "svgSmall": "icons/svg/oodos-small.svg",
+        "png": {
+          "16": "icons/png/oodos/oodos-16.png",
+          "24": "icons/png/oodos/oodos-24.png",
+          "32": "icons/png/oodos/oodos-32.png",
+          "48": "icons/png/oodos/oodos-48.png",
+          "64": "icons/png/oodos/oodos-64.png",
+          "128": "icons/png/oodos/oodos-128.png",
+          "256": "icons/png/oodos/oodos-256.png",
+          "512": "icons/png/oodos/oodos-512.png",
+          "1024": "icons/png/oodos/oodos-1024.png"
+        },
+        "ico": "icons/ico/oodos.ico",
+        "icns": "icons/macos/oodos.icns",
+        "macAppIconSet": "icons/macos/oodos.appiconset",
+        "macSvg": "icons/macos/oodos-macos.svg",
+        "ios1024": "icons/ios/oodos-ios-1024.png",
+        "retro": {
+          "24": "retro/oodos-24.png",
+          "32": "retro/oodos-32.png"
+        }
+      }
+    },
+    {
+      "id": "oofs",
+      "short": "OOFS",
+      "name": "One Off FileSystem",
+      "group": "software",
+      "groupLabel": "System software",
+      "plateText": "FS",
+      "plateColor": "#141416",
+      "textColor": "#FFFFFF",
+      "description": "File system",
+      "files": {
+        "svg": "icons/svg/oofs.svg",
+        "svgSmall": "icons/svg/oofs-small.svg",
+        "png": {
+          "16": "icons/png/oofs/oofs-16.png",
+          "24": "icons/png/oofs/oofs-24.png",
+          "32": "icons/png/oofs/oofs-32.png",
+          "48": "icons/png/oofs/oofs-48.png",
+          "64": "icons/png/oofs/oofs-64.png",
+          "128": "icons/png/oofs/oofs-128.png",
+          "256": "icons/png/oofs/oofs-256.png",
+          "512": "icons/png/oofs/oofs-512.png",
+          "1024": "icons/png/oofs/oofs-1024.png"
+        },
+        "ico": "icons/ico/oofs.ico",
+        "icns": "icons/macos/oofs.icns",
+        "macAppIconSet": "icons/macos/oofs.appiconset",
+        "macSvg": "icons/macos/oofs-macos.svg",
+        "ios1024": "icons/ios/oofs-ios-1024.png",
+        "retro": {
+          "24": "retro/oofs-24.png",
+          "32": "retro/oofs-32.png"
+        }
+      }
+    },
+    {
+      "id": "oocc",
+      "short": "OOCC",
+      "name": "One Off C Compiler",
+      "group": "tools",
+      "groupLabel": "Tools",
+      "plateText": "CC",
+      "plateColor": "#F5C518",
+      "textColor": "#141416",
+      "description": "C compiler",
+      "files": {
+        "svg": "icons/svg/oocc.svg",
+        "svgSmall": "icons/svg/oocc-small.svg",
+        "png": {
+          "16": "icons/png/oocc/oocc-16.png",
+          "24": "icons/png/oocc/oocc-24.png",
+          "32": "icons/png/oocc/oocc-32.png",
+          "48": "icons/png/oocc/oocc-48.png",
+          "64": "icons/png/oocc/oocc-64.png",
+          "128": "icons/png/oocc/oocc-128.png",
+          "256": "icons/png/oocc/oocc-256.png",
+          "512": "icons/png/oocc/oocc-512.png",
+          "1024": "icons/png/oocc/oocc-1024.png"
+        },
+        "ico": "icons/ico/oocc.ico",
+        "icns": "icons/macos/oocc.icns",
+        "macAppIconSet": "icons/macos/oocc.appiconset",
+        "macSvg": "icons/macos/oocc-macos.svg",
+        "ios1024": "icons/ios/oocc-ios-1024.png",
+        "retro": {
+          "24": "retro/oocc-24.png",
+          "32": "retro/oocc-32.png"
+        }
+      }
+    },
+    {
+      "id": "ooe",
+      "short": "OOE-6502",
+      "name": "One Off Emulator (6502)",
+      "group": "tools",
+      "groupLabel": "Tools",
+      "plateText": "E",
+      "plateColor": "#F5C518",
+      "textColor": "#141416",
+      "description": "Emulator, 6502 family",
+      "files": {
+        "svg": "icons/svg/ooe.svg",
+        "svgSmall": "icons/svg/ooe-small.svg",
+        "png": {
+          "16": "icons/png/ooe/ooe-16.png",
+          "24": "icons/png/ooe/ooe-24.png",
+          "32": "icons/png/ooe/ooe-32.png",
+          "48": "icons/png/ooe/ooe-48.png",
+          "64": "icons/png/ooe/ooe-64.png",
+          "128": "icons/png/ooe/ooe-128.png",
+          "256": "icons/png/ooe/ooe-256.png",
+          "512": "icons/png/ooe/ooe-512.png",
+          "1024": "icons/png/ooe/ooe-1024.png"
+        },
+        "ico": "icons/ico/ooe.ico",
+        "icns": "icons/macos/ooe.icns",
+        "macAppIconSet": "icons/macos/ooe.appiconset",
+        "macSvg": "icons/macos/ooe-macos.svg",
+        "ios1024": "icons/ios/ooe-ios-1024.png",
+        "retro": {
+          "24": "retro/ooe-24.png",
+          "32": "retro/ooe-32.png"
+        }
+      }
+    }
+  ]
+}
