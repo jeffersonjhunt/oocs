@@ -1,0 +1,26 @@
+:root {
+  --oocs-ink: #141416;
+  --oocs-stripe-1: #E8590C;
+  --oocs-stripe-2: #C8102E;
+  --oocs-stripe-3: #7A1E3A;
+  --oocs-stripe-3-on-dark: #B8476A;
+  --oocs-plate-system: #1B3A8C;
+  --oocs-plate-hardware: #FBF8F1;
+  --oocs-plate-software: #141416;
+  --oocs-plate-tools: #F5C518;
+  --oocs-ground: #EFE7D8;
+  --oocs-panel: #F8F3E9;
+  --oocs-border: #D6C9B0;
+  --oocs-text: #1A1713;
+  --oocs-text-muted: #5A5145;
+
+  /* type */
+  --oocs-font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif; /* italic 800 */
+  --oocs-font-body: 'Barlow', 'Helvetica Neue', Arial, sans-serif;
+  --oocs-radius: 6px;
+  --oocs-stripe-h: 6px;
+}
+
+/* the three stripes as a rule, e.g. under a page header */
+.oocs-stripes { height: 18px; background: linear-gradient(var(--oocs-stripe-1) 0 6px, var(--oocs-stripe-2) 6px 12px, var(--oocs-stripe-3) 12px 18px); }
+.oocs-display { font-family: var(--oocs-font-display); font-style: italic; font-weight: 800; line-height: 1; }

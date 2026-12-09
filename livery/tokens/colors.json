@@ -1,0 +1,40 @@
+{
+  "color": {
+    "ink": "#141416",
+    "stripe-1": "#E8590C",
+    "stripe-2": "#C8102E",
+    "stripe-3": "#7A1E3A",
+    "stripe-3-on-dark": "#B8476A",
+    "plate-system": "#1B3A8C",
+    "plate-hardware": "#FBF8F1",
+    "plate-software": "#141416",
+    "plate-tools": "#F5C518",
+    "ground": "#EFE7D8",
+    "panel": "#F8F3E9",
+    "border": "#D6C9B0",
+    "text": "#1A1713",
+    "text-muted": "#5A5145"
+  },
+  "groups": {
+    "system": {
+      "plate": "#1B3A8C",
+      "text": "#FFFFFF",
+      "label": "Umbrella (OOCS)"
+    },
+    "hardware": {
+      "plate": "#FBF8F1",
+      "text": "#141416",
+      "label": "Machines & cards"
+    },
+    "software": {
+      "plate": "#141416",
+      "text": "#FFFFFF",
+      "label": "System software"
+    },
+    "tools": {
+      "plate": "#F5C518",
+      "text": "#141416",
+      "label": "Tools"
+    }
+  }
+}

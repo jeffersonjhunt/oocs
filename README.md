@@ -41,4 +41,6 @@ The public pages are at [oneoffendeavors.com](https://oneoffendeavors.com/).
 - [docs/kits.md](docs/kits.md): what a machine kit is, and the current ones.
 - [docs/releases.md](docs/releases.md): how a release and a site update go out.
 - [docs/history/](docs/history/): earlier plans, kept as they were.
+- [livery/](livery/): the system's artwork (every product's plate, in every format) and its design guide,
+  [livery/DESIGN.md](livery/DESIGN.md). All rights reserved ([livery/NOTICE.md](livery/NOTICE.md)).
 - [AGENTS.md](AGENTS.md): how agents work across the repos.
