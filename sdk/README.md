@@ -25,7 +25,9 @@ the assets site's `latest.json` is read only to say whether a newer card is out.
 | `VERSION.txt` | the pins, with each commit's date and subject |
 
 The OOCS livery and the OOE logo's files aren't in it. The logo is inside two things the archive carries, the kit's
-ROM and the emulator's video card, and `LICENSES/ooe-6502/LOGO-NOTICE.md` says it is all rights reserved.
+ROM and the emulator's video card, and `LICENSES/ooe-6502/TRADEMARKS.md` says it is all rights reserved.
+`LICENSES/TRADEMARKS.md`, this repository's, says the names and logos are One Off Endeavors, LLC's trademarks, and
+`LICENSES/README.txt` begins with the products' statement ([docs/licensing.md](../docs/licensing.md)).
 
 ## Building
 
