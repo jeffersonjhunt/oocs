@@ -24,10 +24,12 @@ The coordinating session verifies the logs, the diff and the checksums before br
 2. Upload to `https://assets.oneoffendeavors.com/oo-2/oodos/<v>/`: the `.img.gz`, the `.img` and the `.sha256`.
 3. Fetch them back over HTTPS and check them against the `.sha256`.
 4. Mark the record released and published, on `main`.
+5. Point `latest.json` at the new card (below), last of all, and fetch it back.
 
-### The latest pointer (proposed)
+### The latest pointer
 
-Proposed with the Mac app's change to run the latest OODOS. **Not yet in use.**
+In use since 2026-12-09, naming OODOS 2.4: the Mac app 1.2 reads it each time it opens the OO-2. A release adds it
+as step 5 of "Release", above.
 
 - `https://assets.oneoffendeavors.com/oo-2/oodos/latest.json`, the release's:
 
@@ -42,7 +44,8 @@ Proposed with the Mac app's change to run the latest OODOS. **Not yet in use.**
   ```
 
 - **It is the very last write**, after the card is uploaded and verified; then it is fetched back and checked: it
-  parses, and its sums match the record.
+  parses, and its sums match the record. It is served with `Cache-Control: max-age=300` (and its path invalidated
+  on the assets site's CDN), so apps see a new one within minutes.
 - Beside it, `oodos-v2-latest.img.gz`, a plain copy for people downloading by hand. Apps don't use it: it can't say
   its own checksum or kit.
 - A release that needs a new kit also needs a Mac app that carries that kit. Until then, the app keeps the newest
