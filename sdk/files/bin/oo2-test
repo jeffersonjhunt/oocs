@@ -1,23 +1,36 @@
 #!/usr/bin/env python3
-"""oo2-test: run an OO-2 card headless in the command-line emulator, typing on COM1 and waiting for what it prints.
+"""oo2-test: run an OO-2 card headless in the command-line emulator, by a script: keys typed (on the USB keyboard
+or COM1), the mouse, text waited for, and the screen checked.
 
     oo2-test [--timeout SECONDS] [--transcript FILE] [--keep] CARD.img SCRIPT
 
-The machine boots a copy of CARD (the card isn't changed) as fast as this computer can run it. SCRIPT is one step a
-line, done in order:
+The machine boots a copy of CARD (the card isn't changed) as fast as this computer can run it, driven through the
+emulator's debugger. SCRIPT is one step a line, done in order:
 
-    wait TEXT       wait until COM1 prints TEXT (after the last text waited for); fail at the timeout
-    type TEXT       type TEXT on COM1
-    fail TEXT       from here on, fail as soon as COM1 prints TEXT
-    # ...           a comment (and blank lines are skipped)
+    wait TEXT                run until COM1 prints TEXT (the console's output; the screen shows it too)
+    fail TEXT                the run fails if COM1 ever prints TEXT (every fail line counts from the start)
+    sleep MS                 run MS milliseconds of machine time
+    key SPEC...              press and release keys on the USB keyboard: right, esc, ctrl+c, x, A, $29 ...
+    usb TEXT                 type TEXT on the USB keyboard (US layout; \\r is Return)
+    type TEXT                type TEXT on COM1, as a terminal would
+    mouse ARGS               the USB mouse: move DX DY, to X Y, down|up|click [B], wheel N
+    screen-has ROW COL TEXT  the text layer shows TEXT at ROW, COL (from 0: rows 0-29, columns 0-79)
+    screen-shows TEXT        the text layer shows TEXT somewhere, within one row
+    cell ROW COL HEX         the text cell at ROW, COL has attribute AA (two hex digits), or code and attribute CCAA
+    pixel X Y RGB            the screen's pixel at X, Y (0-639, 0-479) is colour RGB: three hex digits, as $0RGB
+    screen FILE              keep the screen as a PPM picture in FILE
+    # ...                    a comment (and blank lines are skipped)
 
 TEXT is the rest of the line after one space, trailing spaces kept, with escapes: \\r Return, \\n, \\t, \\e Esc,
-\\xHH any byte, \\\\ a backslash. The steps' timeout (default 60 s) counts wall-clock seconds for each wait.
+\\xHH any byte, \\\\ a backslash. A key SPEC is the emulator's (its README, "Running headless"). A program reads the
+USB keyboard and mouse as input events (IN_READ); COM1's keys are the console's (CON_IN), and so are the USB
+keyboard's characters unless a program takes them. The text layer is the one in text mode on layer 0 or 1: the
+console's, unless a program holds the display with a text layer of its own.
 
-The exit status is 0 when every step passed, 1 when one failed (the step and the end of the transcript are printed),
-2 for a usage error. --transcript writes all that COM1 printed to FILE; --keep keeps the card's copy, its path
-printed. COM1 is the console's: a program reads what is typed with CON_IN (con_getc), not as input events, which only
-the USB keyboard makes; and the emulator here shows COM1, not the screen.
+The exit status is 0 when every step passed, 1 when one failed (the step, why, and the end of the transcript are
+printed), 2 for a usage error. --timeout (default 60 s of this computer's time) bounds each step that runs the
+machine. --transcript writes all the emulator printed to FILE; --keep keeps the card's copy and the screens, their
+folder printed. Python 3.9 or later, its standard library only.
 """
 
 import argparse
@@ -31,6 +44,13 @@ import time
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 SDK = os.path.dirname(HERE)
+PROMPT = b"debug> "
+STEPS = ("wait", "fail", "sleep", "key", "usb", "type", "mouse", "screen-has", "screen-shows", "cell", "pixel",
+         "screen")
+
+
+class Failed(Exception):
+    pass
 
 
 def conf():
@@ -72,18 +92,201 @@ def parse(path):
             line = line.rstrip("\r\n")
             if not line.strip() or line.lstrip().startswith("#"):
                 continue
-            word, _, text = line.partition(" ")
-            if word not in ("wait", "type", "fail") or not text:
+            word, _, rest = line.partition(" ")
+            bad = word not in STEPS or not rest
+            try:
+                if word in ("screen-has", "cell", "pixel"):
+                    r, col, what = rest.split(" ", 2)
+                    int(r), int(col)
+                    if word == "cell":
+                        bad |= len(what) not in (2, 4)
+                        int(what, 16)
+                    if word == "pixel":
+                        bad |= len(what) != 3
+                        int(what, 16)
+                elif word == "sleep":
+                    int(rest)
+            except ValueError:
+                bad = True
+            if bad:
                 raise SystemExit(f"oo2-test: {path}:{no}: not a step: {line!r}")
-            steps.append((no, word, unescape(text)))
+            steps.append((no, word, rest))
     return steps
+
+
+class Machine:
+    """The emulator stopped at its debugger's prompt, driven a command at a time."""
+
+    def __init__(self, args, timeout):
+        self.proc = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        self.out = bytearray()          # everything it printed
+        self.timeout = timeout
+        self.read_prompt(0)
+
+    def pump(self, deadline):
+        left = max(0.0, deadline - time.monotonic())
+        r, _, _ = select.select([self.proc.stdout], [], [], min(left, 0.2))
+        if r:
+            chunk = os.read(self.proc.stdout.fileno(), 65536)
+            if not chunk:
+                return False
+            self.out.extend(chunk)
+        return True
+
+    def read_prompt(self, since):
+        """Wait for the debugger's prompt after `since`; what came before it."""
+        deadline = time.monotonic() + self.timeout
+        while True:
+            if self.out.endswith(PROMPT) and len(self.out) - len(PROMPT) >= since:
+                return bytes(self.out[since:len(self.out) - len(PROMPT)])
+            if time.monotonic() >= deadline:
+                self.send(b"\x1d")      # Ctrl-]: stop the machine, which ends a wait
+                raise Failed(f"nothing within {self.timeout:g} s")
+            if not self.pump(deadline):
+                code = self.proc.wait()
+                if code == 3:
+                    raise Failed("COM1 printed a fail line's text")
+                raise Failed(f"the emulator ended (status {code})")
+
+    def send(self, data):
+        try:
+            self.proc.stdin.write(data)
+            self.proc.stdin.flush()
+        except OSError:
+            pass
+
+    def command(self, line):
+        since = len(self.out)
+        self.send(line.encode("latin-1") + b"\n")
+        return self.read_prompt(since)
+
+    def com1(self, data):
+        """Type on COM1: run, give the keys, stop (Ctrl-]), then run a little while they are taken."""
+        since = len(self.out)
+        self.send(b"r\n" + data + b"\x1d")
+        self.read_prompt(since)
+        self.command("wait 20")
+
+    def quit(self):
+        self.send(b"q\n")
+        try:
+            self.proc.stdin.close()
+        except OSError:
+            pass
+        end = time.monotonic() + 10
+        while self.proc.poll() is None and time.monotonic() < end:
+            if not self.pump(end):
+                break
+        if self.proc.poll() is None:
+            self.proc.kill()
+        self.proc.wait()
+        rest = self.proc.stdout.read()
+        if rest:
+            self.out.extend(rest)
+
+
+def text_dump(path):
+    """The emulator's text dump (--screen-text's): (30 rows of characters, 30 rows of cells as CCAA)."""
+    with open(path, encoding="latin-1") as f:
+        lines = f.read().split("\n")
+    chars = lines[1:31]
+    i = lines.index("cells, code and attribute (CCAA, hex)")
+    cells = [row.split() for row in lines[i + 1:i + 31]]
+    return chars, cells
+
+
+def ppm_pixel(path, x, y):
+    """The (r, g, b) at x, y of a binary PPM (P6, maxval 255)."""
+    with open(path, "rb") as f:
+        data = f.read()
+    fields = []
+    at = 0
+    while len(fields) < 4:
+        while data[at:at + 1].isspace():
+            at += 1
+        if data[at:at + 1] == b"#":
+            at = data.index(b"\n", at)
+            continue
+        end = at
+        while not data[end:end + 1].isspace():
+            end += 1
+        fields.append(data[at:end])
+        at = end
+    at += 1                             # the one whitespace byte before the pixels
+    w, h = int(fields[1]), int(fields[2])
+    if fields[0] != b"P6" or not (0 <= x < w and 0 <= y < h):
+        raise Failed(f"({x}, {y}) isn't on the {w} x {h} picture")
+    o = at + (y * w + x) * 3
+    return data[o], data[o + 1], data[o + 2]
+
+
+def run_step(m, tmp, word, rest, state):
+    if word == "wait":
+        want = unescape(rest)
+        i = m.out.find(want, state["com1"])
+        if i < 0:
+            m.command("until " + rest)
+            i = m.out.find(want, state["com1"])
+        state["com1"] = i + len(want) if i >= 0 else len(m.out)
+    elif word == "sleep":
+        m.command("wait " + rest)
+    elif word == "key":
+        m.command("key " + rest)
+    elif word == "usb":
+        m.command("type " + rest)
+    elif word == "mouse":
+        m.command("mouse " + rest)
+    elif word == "type":
+        m.com1(unescape(rest))
+    elif word == "screen":
+        reply = m.command("screen " + os.path.abspath(rest))
+        if not os.path.exists(rest):
+            raise Failed("no picture: " + reply.decode("latin-1").strip())
+    elif word == "screen-shows":
+        state["shots"] += 1
+        path = os.path.join(tmp, "text%d.txt" % state["shots"])
+        reply = m.command("text " + path)
+        if not os.path.exists(path):
+            raise Failed("no text layer: " + reply.decode("latin-1").strip())
+        chars, _ = text_dump(path)
+        if not any(rest in row for row in chars):
+            raise Failed("not on the screen")
+    elif word in ("screen-has", "cell"):
+        state["shots"] += 1
+        path = os.path.join(tmp, "text%d.txt" % state["shots"])
+        reply = m.command("text " + path)
+        if not os.path.exists(path):
+            raise Failed("no text layer: " + reply.decode("latin-1").strip())
+        chars, cells = text_dump(path)
+        r, col, what = rest.split(" ", 2)
+        r, col = int(r), int(col)
+        if word == "screen-has":
+            got = chars[r][col:col + len(what)]
+            if got != what:
+                raise Failed(f"row {r} column {col} shows {got!r}")
+        else:
+            cell = cells[r][col]
+            got = cell[2:] if len(what) == 2 else cell
+            if got.upper() != what.upper():
+                raise Failed(f"the cell at row {r} column {col} is {cell}")
+    elif word == "pixel":
+        state["shots"] += 1
+        path = os.path.join(tmp, "screen%d.ppm" % state["shots"])
+        reply = m.command("screen " + path)
+        if not os.path.exists(path):
+            raise Failed("no picture: " + reply.decode("latin-1").strip())
+        x, y, rgb = rest.split(" ", 2)
+        px = ppm_pixel(path, int(x), int(y))
+        got = "".join("%X" % (v >> 4) for v in px)
+        if got != rgb.upper():
+            raise Failed(f"the pixel at {x}, {y} is {got} (#{px[0]:02X}{px[1]:02X}{px[2]:02X})")
 
 
 def main(argv):
     ap = argparse.ArgumentParser(prog="oo2-test", description="an OO-2 card run headless, by a script")
-    ap.add_argument("--timeout", type=float, default=60.0, help="seconds for each wait (default 60)")
-    ap.add_argument("--transcript", help="write what COM1 printed here")
-    ap.add_argument("--keep", action="store_true", help="keep the card's copy")
+    ap.add_argument("--timeout", type=float, default=60.0, help="seconds for each step that runs (default 60)")
+    ap.add_argument("--transcript", help="write what the emulator printed here")
+    ap.add_argument("--keep", action="store_true", help="keep the card's copy and the screens")
     ap.add_argument("card")
     ap.add_argument("script")
     a = ap.parse_args(argv)
@@ -97,92 +300,43 @@ def main(argv):
     tmp = tempfile.mkdtemp(prefix="oo2-test.")
     card = os.path.join(tmp, "card.img")
     shutil.copyfile(a.card, card)
-    proc = subprocess.Popen([emulator, "--machine", os.path.join(SDK, c["MACHINE"]), "--clock", "0", "--sd", card],
-                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    seen = bytearray()
-    at = 0                                      # where the next wait looks from
-    fails = []
+    args = [emulator, "--machine", os.path.join(SDK, c["MACHINE"]), "--clock", "0", "--sd", card, "--halt",
+            "--timeout", str(int(a.timeout * (len(steps) + 2)))]
+    for _, word, rest in steps:
+        if word == "fail":
+            args += ["--exit-on", rest]
     result = None
-
-    def pump(until):
-        """Read what the machine prints until `until` (a deadline) or it ends; False if it ended."""
-        left = max(0.0, until - time.monotonic())
-        r, _, _ = select.select([proc.stdout], [], [], min(left, 0.2))
-        if r:
-            chunk = os.read(proc.stdout.fileno(), 65536)
-            if not chunk:
-                return False
-            seen.extend(chunk)
-        return True
-
-    def failed_text():
-        for f in fails:
-            if f in seen:
-                return f
-        return None
-
+    m = None
     try:
-        for no, word, text in steps:
+        m = Machine(args, a.timeout)
+        state = {"com1": len(m.out), "shots": 0}
+        for no, word, rest in steps:
             if word == "fail":
-                fails.append(text)
-            elif word == "type":
-                proc.stdin.write(text)
-                proc.stdin.flush()
-            else:
-                deadline = time.monotonic() + a.timeout
-                while True:
-                    f = failed_text()
-                    if f is not None:
-                        result = f"line {no}: printed {f.decode('latin-1')!r}, which is a failure"
-                        break
-                    i = seen.find(text, at)
-                    if i >= 0:
-                        at = i + len(text)
-                        break
-                    if time.monotonic() >= deadline:
-                        result = f"line {no}: no {text.decode('latin-1')!r} within {a.timeout:g} s"
-                        break
-                    if not pump(deadline):
-                        result = f"line {no}: the emulator ended, waiting for {text.decode('latin-1')!r}"
-                        break
-                if result:
-                    break
-        if result is None:
-            # what came after the last wait, briefly, for a failure word
-            end = time.monotonic() + 0.5
-            while time.monotonic() < end and pump(end):
-                pass
-            f = failed_text()
-            if f is not None:
-                result = f"printed {f.decode('latin-1')!r}, which is a failure"
+                continue
+            try:
+                run_step(m, tmp, word, rest, state)
+            except Failed as e:
+                result = f"line {no} ({word} {rest}): {e}"
+                break
+    except Failed as e:
+        result = f"starting: {e}"
     finally:
-        try:
-            proc.stdin.write(b"\x1dq\n")            # Ctrl-]: the debugger's prompt; q: quit
-            proc.stdin.flush()
-            proc.stdin.close()
-        except OSError:
-            pass
-        end = time.monotonic() + 10
-        while proc.poll() is None and time.monotonic() < end:
-            pump(end)
-        if proc.poll() is None:
-            proc.kill()
-            proc.wait()
-        rest = proc.stdout.read()
-        if rest:
-            seen.extend(rest)
-        if a.transcript:
-            with open(a.transcript, "wb") as f:
-                f.write(bytes(seen))
+        if m:
+            m.quit()
+            if m.proc.returncode == 3 and result is None:
+                result = "COM1 printed a fail line's text"
+            if a.transcript:
+                with open(a.transcript, "wb") as f:
+                    f.write(bytes(m.out))
         if a.keep:
-            print(f"oo2-test: the card's copy: {card}")
+            print(f"oo2-test: the card's copy and the screens: {tmp}")
         else:
             shutil.rmtree(tmp, ignore_errors=True)
 
     if result:
         print(f"oo2-test: FAIL: {a.script}: {result}")
         print("oo2-test: the end of the transcript:")
-        print(bytes(seen[-1500:]).decode("latin-1"))
+        print(bytes(m.out[-1500:]).decode("latin-1") if m else "")
         return 1
     print(f"oo2-test: PASS: {a.script} ({len(steps)} steps)")
     return 0

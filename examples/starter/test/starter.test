@@ -1,15 +1,20 @@
-# The starter, driven over COM1 by oo2-test: boot, run it, move the ball, beep, quit, and see the shell again.
+# The starter, driven by oo2-test as a person would use it: the USB keyboard, the screen, and the console.
 fail starter: error
 wait SYSTEM:/> 
-type STARTER\r
+usb STARTER\r
 wait starter: ready
-# right three times and down once (a terminal's arrows), a key that beeps, then Esc alone
-type \e[C\e[C\e[C\e[B
-type x
-type \e
+# right three times and down once: the ball goes from 152,112 to 164,116 (on the sprites' 320 x 240 grid)
+key right right right down
+# a key that makes a character: one beep
+key x
+sleep 100
+# The screen is 640 x 480, the sprite's pixels 2 x 2: the ball's middle is at (164 + 8) * 2, (116 + 8) * 2 and is
+# palette entry 1 ($FC2); just left of it is the background, entry 0 ($024)
+pixel 344 248 FC2
+pixel 324 248 024
+key esc
 wait starter: ended at 164,116 after 1 beep
 wait SYSTEM:/> 
-# the console is the shell's again
-type VER\r
-wait OODOS
-wait SYSTEM:/> 
+# the console's screen is back, with the program's last line on it
+screen-shows starter: ended at 164,116 after 1 beep
+screen-shows SYSTEM:/> 

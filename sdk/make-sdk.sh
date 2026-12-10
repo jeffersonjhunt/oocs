@@ -1,13 +1,13 @@
 #!/bin/sh
 # make-sdk.sh: build one OO-2 SDK archive from a staged folder (sdk/stage.sh), on the machine it is for: Linux (in
 # build-linux.sh's container) or macOS (build-macos.sh, universal binaries). Needs a C and C++ compiler, make, CMake
-# 3.18 or later, and python3 (for oodos's card maker, run once here to check it).
+# 3.19 or later, and python3 (for oodos's card maker, run once here to check it).
 #
 #   sh make-sdk.sh STAGE PLATFORM OUT [--without-emulator]
 #
 # PLATFORM is linux-x86_64, linux-arm64 or macos-universal. OUT gets oo2-sdk-<version>-<platform>.tar.gz and its
 # .sha256. The work is done in STAGE/work. --without-emulator leaves the command-line emulator out (for a platform
-# where it doesn't build yet); the archive's README then says so.
+# where it doesn't build); the archive's VERSION.txt then says so.
 set -eu
 
 [ $# -ge 3 ] || { echo "usage: make-sdk.sh STAGE PLATFORM OUT [--without-emulator]" >&2; exit 2; }

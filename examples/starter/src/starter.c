@@ -2,9 +2,10 @@
  * and Esc to quit, with the console's screen given back at the end.
  *
  * It takes the display (VID_OPEN), the keyboard's events (IN_OPEN) and the sound card (SND_OPEN), and gives each back
- * before it ends; OODOS would give them back anyway, however the program ended. Keys come two ways: the USB keyboard,
- * as input events, and a terminal on COM1, as the console's characters (a terminal's arrows are Esc [ A to D). The
- * second is how the test drives it (test/starter.test).
+ * before it ends; OODOS would give them back anyway, however the program ended. The keys come from the USB keyboard
+ * as input events (IN_READ), each with its HID usage: the arrows and Esc by their usage, any other key that makes a
+ * character beeps. It says on the console when it is ready and where the ball ended, for its test
+ * (test/starter.test) and for you.
  *
  * The calls are in OODOS's Programmer's Guide: chapter 7 (input), 8 (video) and 9 (sound), and os.h.
  *
@@ -16,7 +17,6 @@
 #define MAXX (320u - SIZE)          /* sprites are placed on a 320 x 240 grid unless FULL */
 #define MAXY (240u - SIZE)
 #define STEP 4u                     /* how far a key moves it */
-#define ESC_FRAMES 6u               /* a lone Esc from a terminal: no '[' within this many frames */
 
 /* HID usages of the keys we look at */
 #define KEY_ESC   0x29u
@@ -112,8 +112,8 @@ int main(void)
 {
     struct vid_display d;
     struct in_event ev[8];
-    unsigned n, i, esc = 0, waited = 0;
-    int moved, quit = 0, keys;
+    unsigned n, i;
+    int moved, quit = 0;
 
     check("vid_open", vid_open());
     check("vid_palset", vid_palset(0, 4, colours));
@@ -124,49 +124,28 @@ int main(void)
     check("vid_display", vid_display(&d));
     place();
 
-    keys = in_open(INK_KEY, INO_TAKE) == 0;    /* no USB card: a terminal's keys still work */
+    /* The keyboard's events, its characters kept from the console while we run (INO_TAKE). */
+    check("in_open", in_open(INK_KEY, INO_TAKE));
     sound = snd_open() == 0;                    /* no sound card: no beeps, and no error */
-    printf("starter: ready%s%s\n", keys ? "" : " (no keyboard)", sound ? "" : " (no sound)");
+    printf("starter: ready%s\n", sound ? "" : " (no sound)");
     fflush(stdout);
 
     while (!quit) {
         moved = 0;
         /* The USB keyboard: a press (or its repeat) moves the ball, Esc quits, any other key beeps. */
-        if (keys && in_read(ev, 8, 0, &n) == 0)
-            for (i = 0; i < n; i++) {
-                if (ev[i].kind != IEK_KEY || (ev[i].flags & IEF_UP))
-                    continue;
-                switch (ev[i].code) {
-                case KEY_UP:    moved |= move(0, -1); break;
-                case KEY_DOWN:  moved |= move(0, 1); break;
-                case KEY_LEFT:  moved |= move(-1, 0); break;
-                case KEY_RIGHT: moved |= move(1, 0); break;
-                case KEY_ESC:   quit = 1; break;
-                default:        if (ev[i].flags & IEF_CHAR) beep(); break;
-                }
+        check("in_read", in_read(ev, 8, 0, &n));    /* what is waiting, without waiting */
+        for (i = 0; i < n; i++) {
+            if (ev[i].kind != IEK_KEY || (ev[i].flags & IEF_UP))
+                continue;
+            switch (ev[i].code) {
+            case KEY_UP:    moved |= move(0, -1); break;
+            case KEY_DOWN:  moved |= move(0, 1); break;
+            case KEY_LEFT:  moved |= move(-1, 0); break;
+            case KEY_RIGHT: moved |= move(1, 0); break;
+            case KEY_ESC:   quit = 1; break;
+            default:        if (ev[i].flags & IEF_CHAR) beep(); break;
             }
-        /* A terminal on COM1: Esc [ A-D are the arrows, Esc alone quits, any other character beeps. */
-        while (!quit && con_status()) {
-            int c = con_getc();
-
-            if (esc == 1) {
-                esc = c == '[' || c == 'O' ? 2 : 0;
-                if (!esc)
-                    quit = 1;
-            } else if (esc == 2) {
-                esc = 0;
-                if (c == 'A') moved |= move(0, -1);
-                else if (c == 'B') moved |= move(0, 1);
-                else if (c == 'C') moved |= move(1, 0);
-                else if (c == 'D') moved |= move(-1, 0);
-            } else if (c == 27) {
-                esc = 1;
-                waited = 0;
-            } else
-                beep();
         }
-        if (esc == 1 && ++waited >= ESC_FRAMES)
-            quit = 1;
         if (moved)
             place();
         check("vid_vsync", vid_vsync());    /* one frame: about 60 times a second */
@@ -174,8 +153,7 @@ int main(void)
 
     if (sound)
         snd_close();
-    if (keys)
-        in_close();
+    in_close();
     check("vid_close", vid_close());        /* the console's screen comes back */
     printf("starter: ended at %u,%u after %u beep%s\n", x, y, beeps, beeps == 1 ? "" : "s");
     return 0;

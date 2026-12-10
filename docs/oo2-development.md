@@ -189,9 +189,10 @@ There are three ways to run a card. They run the same machine.
 
 **The command-line emulator**, `oo2-run build/prog.img`. Your terminal is the OO-2's serial port, COM1, and OODOS
 uses COM1 as its console beside the screen. So you see what the console prints and type at the shell. You don't
-see the screen, and your keys reach programs as console characters, not as USB keyboard events. It is the quickest
-way to run a program that talks on the console, and the way tests run (section 9). Add `--fast` to run as fast as
-your computer can, rather than at the OO-2's 10.23 MHz. The card is written through: what OODOS writes to it stays.
+see the screen there, and what you type reaches programs as console characters, not as USB keyboard events; but the
+debugger can press USB keys, move the mouse and save the screen (section 10). It is the quickest way to run a
+program, and tests run the same emulator (section 9). Add `--fast` to run as fast as your computer can, rather
+than at the OO-2's 10.23 MHz. The card is written through: what OODOS writes to it stays.
 
 **The Mac app** (ooe-6502's, for macOS): the screen, the USB keyboard and mouse, sound, and a terminal on COM1. It
 opens the OO-2 with the latest OODOS card; put your own card in its SD slot from a file. Changes are saved back to
@@ -204,48 +205,76 @@ Use the Mac app or the web page to see graphics and hear sound.
 
 ## 9. Testing automatically
 
-`oo2-test` boots a copy of a card headless, as fast as it can, types on COM1, and waits for text. A test is a short
-script:
+`oo2-test` boots a copy of a card headless, as fast as it can, and follows a script: it presses keys on the USB
+keyboard, moves the mouse, types on COM1, waits for text, and checks the screen. The starter's test:
 
 ```
-# test/prog.test
-fail error
+# test/starter.test
+fail starter: error
 wait SYSTEM:/> 
-type PROG\r
-wait prog: ready
-type \e[C\e[C
-type \e
-wait prog: done
+usb STARTER\r
+wait starter: ready
+key right right right down
+key x
+sleep 100
+pixel 344 248 FC2
+pixel 324 248 024
+key esc
+wait starter: ended at 164,116 after 1 beep
 wait SYSTEM:/> 
+screen-shows starter: ended at 164,116 after 1 beep
 ```
 
-- `wait TEXT` waits until COM1 prints `TEXT`, and fails after 60 seconds (`--timeout`).
-- `type TEXT` types it. `\r` is Return, `\e` Esc, `\xHH` any byte.
-- `fail TEXT` fails the test as soon as `TEXT` is printed.
+| Step | What it does |
+|---|---|
+| `wait TEXT` | runs until COM1 prints `TEXT` (the console's output, which the screen shows too) |
+| `fail TEXT` | fails the test if COM1 ever prints `TEXT` |
+| `sleep MS` | runs `MS` milliseconds of the machine's time |
+| `key SPEC...` | presses and releases USB keys: `right`, `esc`, `enter`, `x`, `A`, `ctrl+c`, `$29` (a HID usage) |
+| `usb TEXT` | types `TEXT` on the USB keyboard |
+| `type TEXT` | types `TEXT` on COM1, as a terminal would |
+| `mouse ARGS` | the USB mouse: `move DX DY`, `to X Y`, `click`, `down`, `up`, `wheel N` |
+| `screen-has ROW COL TEXT` | the text screen shows `TEXT` at that row and column (from 0: 30 rows of 80) |
+| `screen-shows TEXT` | the text screen shows `TEXT` somewhere |
+| `cell ROW COL HEX` | that cell's attribute (`AA`), or its character and attribute (`CCAA`) |
+| `pixel X Y RGB` | the screen's pixel at `X`, `Y` (640 by 480) is that colour, as the palette writes it (`$0RGB`) |
+| `screen FILE` | saves the screen as a picture (PPM), to look at |
+
+In `TEXT`, `\r` is Return, `\e` Esc and `\xHH` any byte. The full list is at the top of `$OO2SDK/bin/oo2-test`.
 
 ```
 $OO2SDK/bin/oo2-test --transcript build/test.log build/prog.img test/prog.test
 ```
 
-Its exit status is 0 when every step passed and 1 when one failed, with the step and the end of what was printed.
-Run it from `make test`, and in CI.
+Its exit status is 0 when every step passed and 1 when one failed, with the step, why, and the end of what was
+printed. Each step that runs the machine fails after 60 seconds of your computer's time (`--timeout`). Run it from
+`make test`, and in CI.
 
-**Design your program to be testable this way.** The emulator gives a test the console only. So:
+**Keys go where a program reads them.** A program that reads input events (`IN_READ`) gets the USB keyboard's keys
+and the mouse: use `key`, `usb` and `mouse`. A program that reads the console (`getchar`, `con_getc`) gets COM1's
+characters and, unless another program has taken them, the USB keyboard's: `type` or `usb`. The shell reads the
+console, so `usb PROG\r` or `type PROG\r` starts a program.
 
-- read keys from the console as well as from the keyboard's events (`con_status`, `con_getc`). A terminal sends
-  the arrow keys as `Esc [ A` to `Esc [ D`;
-- print a line when the program is ready, and one with its result when it ends;
-- keep the program's logic in functions that a test program can call and check, printing what it finds.
+**The screen.** The text checks read whichever layer is in text mode: the console's, or a program's own text layer.
+`pixel` reads the picture itself, sprites and bitmaps included. Sound can't be checked by a test: have the program
+count what it played and print it, as the starter does with its beeps.
 
-The starter does all three. What a test can't do yet: press USB keys, look at the screen or listen to the sound.
-Check those by hand in the Mac app or on the web page.
+**Make your program easy to test:** print a line when it is ready and one with its result when it ends, and keep
+its logic in functions that a test program can call and check, printing what it finds.
 
 ## 10. Debugging
 
 **The emulator's debugger.** Press Ctrl-] in `oo2-run` to stop the machine at a `debug>` prompt. `h` lists the
 commands: `x` the registers, `l` disassembles, `f` shows memory, `s` steps, `b` sets a breakpoint, `r` runs on,
-`q` quits. Addresses are 24 bits, written `BB:AAAA` or as six hex digits. ooe-6502's README, "Bring-up tools",
-describes them.
+`q` quits. Addresses are 24 bits, written `BB:AAAA` or as six hex digits. It can also drive the machine:
+
+- `key SPEC`, `type TEXT` and `mouse ...` press USB keys, type on the USB keyboard and move the mouse, so you can
+  give a program that reads input events its keys from `oo2-run`;
+- `screen FILE` saves the screen as a picture, and `text` shows the text screen;
+- `until TEXT` runs until COM1 prints `TEXT`, and `wait MS` runs that long; then it stops at the prompt again.
+
+`oo2-run build/prog.img --halt` starts at the prompt. ooe-6502's README describes the debugger in "Bring-up tools"
+and its scripting in "Running headless".
 
 **Labels.** `-Ln build/PROG.lbl` writes your program's labels, and `oo2-run build/prog.img --symbols build/PROG.lbl`
 gives them to the debugger. But they are the addresses the program was linked at, and OODOS moves each segment of a
