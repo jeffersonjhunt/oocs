@@ -8,8 +8,7 @@ Rules for any agent working on the One Off Computer System. The repos are listed
   before changing anything there. These rules cover what crosses repos.
 - **The owner decides.** Interfaces that are frozen (OODOS 1.0's, OODOS 2.x's at each release, OOFS's format, the
   kits) only grow; anything that would break a caller, or remove something, goes to the owner first, with why.
-- **Read-only here:** `oocc` has its own agent; requests for it go through the owner. `ooamp` is changed only when
-  the owner says so.
+- **`oocc` is run from here**, as the other core repos are. `ooamp` is changed only when the owner says so.
 
 ## Branches, merges and remotes
 

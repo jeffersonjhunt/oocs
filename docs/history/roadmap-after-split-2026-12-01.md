@@ -19,7 +19,7 @@ The phases below are ordered by dependency; the ones marked *parallel* can run b
 | A2. OO-Amp: build against `oodos` + `ooe-6502` instead of `../6502`; its five clock-header files; take its card builder and seed fixtures; tag OO-Amp 1.0 against OO-1/OODOS 1.0 | ooamp | owner's OO-Amp session | S–M |
 | A3. `ooe-6502` `v1.0` tag: leave on 117b000 (recommended) or move to dc813e5 | ooe-6502 | owner decides | — |
 | A4. Local checkouts of `oodos`, `oo-1` and `oo-2` (so sessions there load the copied memory) | — | coordinator, on word | S |
-| A5. Next site release from `ooe-6502` (proves the new vendor path end to end; no visible change) | ooe-site | coordinator | S |
+| A5. Next site release from `ooe-6502` (proves the new vendor path end to end; no visible change) | the website | coordinator | S |
 
 **Done when:** every repo and OO-Amp builds from its own checkout, and the site has shipped once from `ooe-6502`.
 
