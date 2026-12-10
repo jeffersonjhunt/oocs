@@ -5,8 +5,8 @@ on GitHub are the source, complete and open: that is what every licence we use a
 
 ## Our own work
 
-Each repository's `LICENSE` covers its own code and assets, © One Off Endeavors. Everything not listed as third
-party (below) is ours, under that licence.
+Each repository's `LICENSE` covers its own code and assets: Copyright (c) Jefferson J. Hunt, under the MIT License.
+Everything not listed as third party (below) is ours, under that licence.
 
 Two exceptions stay as they are: the OOE logo and the OOCS livery are all rights reserved (each repository that
 carries them says so in its `LOGO-NOTICE.md`), and the console font keeps its CC BY-SA credit.
