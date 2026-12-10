@@ -5,9 +5,11 @@ live in the site's OO-2 emulator. The earlier plan is in [history/](history/road
 
 ## Running
 
-- **The Mac app** (`ooe-6502`): the OO-2 at launch, on kit 0.12, running the latest OODOS 2.x through a pointer
-  ([releases.md](releases.md#the-latest-pointer-proposed)). Then a Mac app release and the pointer's publication, each
-  on the owner's word.
+- **The OO-2 SDK:** C programs with oocc, built on a Mac or Linux machine using the Python the OS ships, from one
+  download per platform, with a guide and a starter program. Then `mk816.py` is retired: its last programs move to
+  oocc's linker.
+- **Developing on the OO-2 itself,** in parallel: D-Flat, EDIT, the BASIC IDE, oocc on the machine, the C and
+  assembly IDE ([plans/on-oo2-development.md](plans/on-oo2-development.md)).
 
 ## Next: the OO-AP and OOBASIC's arithmetic
 
@@ -26,14 +28,11 @@ as ooap 0.3-0.5. **GW8** follows GW6.
 - OOBASIC's random files: each `PUT` writes to the card at once (about 0.14 s).
 - A ten-program stress test ran out of a kernel memory pool: look at it before many programs run at once.
 - Pipes: deferred.
-- Six test programs still link through `mk816.py`; moving them to oocc's linker is a small cleanup.
 - For `oocc`, optional: let its linker handle data stored in one place and copied to another at start-up.
 
 ## The site
 
 - The OO-2 page's launch picture still shows OODOS 2.0.
-- The Mac app's page, when the app is released.
-- An OOCS page at the top level, linking everything here.
 
 ## Housekeeping
 
@@ -47,6 +46,8 @@ as ooap 0.3-0.5. **GW8** follows GW6.
 
 ## The recommended order
 
-1. Finish and release the Mac app.
+1. The OO-2 SDK and its guide.
 2. The OO-AP path to GW6.
 3. The small OODOS follow-ups, bundled into a 2.5 when GW6 is ready.
+
+Developing on the OO-2 itself runs beside all three.
