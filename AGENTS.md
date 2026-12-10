@@ -43,6 +43,8 @@ Rules for any agent working on the One Off Computer System. The repos are listed
 
 ## Content
 
+- **Licences** follow [docs/licensing.md](docs/licensing.md): third-party code keeps its licence in its own folder
+  and is listed in the repo's `THIRD-PARTY.md`; products carry one statement; the public repositories are the source.
 - No text or code from third-party manuals (Digital Research, Microsoft, IBM and others): write from the meaning,
   in our own words.
 - `oobasic` is derived from Microsoft's MIT-licensed GW-BASIC: keep its "Derived" and "Partly derived" headers, its
