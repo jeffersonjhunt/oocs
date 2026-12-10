@@ -6,8 +6,7 @@ live in the site's OO-2 emulator. The earlier plan is in [history/](history/road
 ## Running
 
 - **The OO-2 SDK:** C programs with oocc, built on a Mac or Linux machine using the Python the OS ships, from one
-  download per platform, with a guide and a starter program. Then `mk816.py` is retired: its last programs move to
-  oocc's linker.
+  download per platform, with a guide and a starter program.
 - **Developing on the OO-2 itself,** in parallel: D-Flat, EDIT, the BASIC IDE, oocc on the machine, the C and
   assembly IDE ([plans/on-oo2-development.md](plans/on-oo2-development.md)).
 
