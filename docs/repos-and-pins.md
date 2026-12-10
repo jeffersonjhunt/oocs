@@ -22,8 +22,8 @@ Other links that aren't pins:
   MANIFEST naming its source commit ([kits.md](kits.md)).
 - **`oodos` keeps a copy of the OO-2's register map** (`oo2/`), refreshed from an `oo-2` commit by
   `tools/oo2_refresh.py` and checked.
-- **`ooe-site` vendors `ooe-6502`'s web builds** into `public/projects/oo-1/emulator/` and
-  `public/projects/oo-2/emulator/`, each with a `version.txt` naming the commit, the kit and the card.
+- **The website publishes `ooe-6502`'s web builds** at `/projects/oo-1/emulator/` and `/projects/oo-2/emulator/`,
+  each with a `version.txt` naming the commit, the kit and the card.
 - **The OODOS cards** the emulators boot are fetched from the assets site and checked by sha256, never bundled.
 
 ## Moving a pin

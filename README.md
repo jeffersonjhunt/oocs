@@ -22,7 +22,7 @@ The public pages are at [oneoffendeavors.com](https://oneoffendeavors.com/).
 
 | Repo | What it is | State |
 |---|---|---|
-| `oocc` | The One Off C Compiler: native 65816 C, from cc65 | 1.0.0; it has its own agent |
+| `oocc` | The One Off C Compiler: native 65816 C, from cc65 | 1.0.0 |
 | `oobasic` | OOBASIC: GW-BASIC for the OO-2, in 65816 assembly (derived from Microsoft's MIT-licensed GW-BASIC) | Ships on OODOS 2.4's card |
 
 **Supporting**
@@ -30,7 +30,6 @@ The public pages are at [oneoffendeavors.com](https://oneoffendeavors.com/).
 | Repo | What it is |
 |---|---|
 | `ooe-6502` | The emulator, with its web app (the site's OO-1 and OO-2 emulators) and Mac app, and the machines' kits |
-| `ooe-site` | The website |
 
 **Linked:** `ooamp`, the OO-Amp, an application for the OO-1.
 

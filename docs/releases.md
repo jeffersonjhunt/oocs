@@ -55,12 +55,8 @@ as step 5 of "Release", above.
 
 1. `ooe-6502`, a branch: `apps/web/ui/src/oo2-card.json` names the new card (URL and both sha256s), and the
    end-to-end tests' version words follow. The emulator core is unchanged unless the release needs it.
-2. `ooe-site`, a branch: the OO-2 emulator vendored from that commit (`MACHINE=oo2 scripts/vendor-emulator.sh`),
-   and the OO-2 page's text for the release.
-3. The tests those files map to.
-4. **Staging:** a dry run read, then the sync and invalidation; the pages, the OO-2's browser tests and the OO-1's
-   quick ones, and a look by hand.
-5. **Production, only on the owner's word:** the same build, the same dry run and sync, then the quick browser tests
-   on the live site.
-6. Then merge both branches, and record what is live and how to roll back (the previous site commit, rebuilt and
-   synced).
+2. The tests those files map to.
+3. **Staging:** the website publishes the OO-2 emulator built from that commit, with the OO-2 page's text for the
+   release. Then the OO-2's browser tests and the OO-1's quick ones against staging, and a look by hand.
+4. **Production, only on the owner's word:** the same build, then the quick browser tests on the live site.
+5. Then merge the branch, and record what is live and how to roll back.
