@@ -49,9 +49,12 @@ Rules for any agent working on the One Off Computer System. The repos are listed
   in our own words.
 - `oobasic` is derived from Microsoft's MIT-licensed GW-BASIC: keep its "Derived" and "Partly derived" headers, its
   LICENSE and NOTICE as they are. Keep the font's CC BY-SA credit.
-- The OOE logo is all rights reserved, not under the repos' licences. So is the OOCS livery (`livery/`, the
-  products' plates and icons): a repo that carries any of it says so in its LOGO-NOTICE.md. Use the files as they
-  are, by `livery/DESIGN.md`. The Barlow fonts in it keep their SIL Open Font License.
+- The names and logos (One Off Endeavors, OOCS, OO-1, OO-2, OODOS and the rest) are One Off Endeavors, LLC's
+  trademarks, not under the repos' licences: every repo has a [TRADEMARKS.md](TRADEMARKS.md) that says so, in the
+  words of [docs/licensing.md](docs/licensing.md#names-and-logos). The OOE logo is all rights reserved too, and so
+  is the OOCS livery (`livery/`, the products' plates and icons): a repo that carries any of it lists it in its
+  TRADEMARKS.md. Use the files as they are, by `livery/DESIGN.md`. The Barlow fonts in it keep their SIL Open Font
+  License.
 - Protected test material is never opened, listed, printed or named; tests use it only where their repo says.
 - Nothing private goes in any repo here: no host names, home paths, personal details or credentials. Several are
   mirrored publicly on GitHub (oo-1, oo-2, oodos, oofs, ooe-6502 and oocs), and any of the others may be later.

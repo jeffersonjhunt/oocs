@@ -51,4 +51,6 @@ program is [examples/starter](examples/starter/README.md).
 - [docs/history/](docs/history/): earlier plans, kept as they were.
 - [livery/](livery/): the system's artwork (every product's plate, in every format) and its design guide,
   [livery/DESIGN.md](livery/DESIGN.md). All rights reserved ([livery/NOTICE.md](livery/NOTICE.md)).
+- [TRADEMARKS.md](TRADEMARKS.md): the names and logos are One Off Endeavors, LLC's trademarks, not under any
+  repository's licence.
 - [AGENTS.md](AGENTS.md): how agents work across the repos.

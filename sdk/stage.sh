@@ -5,9 +5,10 @@
 #
 #   sdk/stage.sh STAGE
 #
-# STAGE gets src/oocc, src/oodos, src/oofs and src/ooe-6502, card/oodos2-<v>.img, sdk/ (this folder) and PINS (the
-# pins, with each commit's date and subject). The repositories are read from REPOS (default: the folder holding this
-# oocs checkout's main repository), or each from its own variable: OOCC_REPO, OODOS_REPO, OOFS_REPO, OOE6502_REPO.
+# STAGE gets src/oocc, src/oodos, src/oofs and src/ooe-6502, card/oodos2-<v>.img, sdk/ (this folder, with oocs's
+# TRADEMARKS.md) and PINS (the pins, with each commit's date and subject). The repositories are read from REPOS
+# (default: the folder holding this oocs checkout's main repository), or each from its own variable: OOCC_REPO,
+# OODOS_REPO, OOFS_REPO, OOE6502_REPO.
 # A repository that isn't there is cloned, bare, from GitHub into the cache. Each pin must be on its repository's
 # main (origin/main where there is one). Downloads are cached in ${XDG_CACHE_HOME:-~/.cache}/oocs/sdk.
 set -eu
@@ -75,5 +76,6 @@ printf '%-9s %s  %s\n' card "$CARD_IMG_SHA256" "OODOS $CARD_VERSION, $(basename 
 
 mkdir -p "$stage/sdk"
 cp -R "$here/." "$stage/sdk/"
+cp "$here/../TRADEMARKS.md" "$stage/sdk/TRADEMARKS.md"   # the names' and logos' (oocs docs/licensing.md)
 echo "stage: $stage"
 cat "$stage/PINS"

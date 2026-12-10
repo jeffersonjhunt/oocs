@@ -133,6 +133,7 @@ echo "== the licences"
 L=$sdk/LICENSES
 mkdir -p "$L/oocc" "$L/oodos" "$L/oofs" "$L/ooe-6502" "$L/kit" "$L/card" "$L/sdk"
 cp "$here/LICENSE" "$L/sdk/LICENSE"
+cp "$here/TRADEMARKS.md" "$L/TRADEMARKS.md"
 cp "$src/oocc/LICENSE" "$L/oocc/LICENSE"
 cp "$src/oocc/licenses/"* "$L/oocc/"
 rm -f "$L/oocc/SDCC-tests_LICENSE" "$L/oocc/LCC-tests_LICENSE"     # (test inputs, not shipped)
@@ -141,7 +142,9 @@ cp "$src/oofs/LICENSE" "$L/oofs/LICENSE"
 cp "$src/ooe-6502/LICENSE" "$L/ooe-6502/LICENSE"
 cp "$src/ooe-6502/licenses/mos6502_LICENSE" "$src/ooe-6502/licenses/minimp3_LICENSE" \
    "$src/ooe-6502/licenses/gwbasic_LICENSE" "$L/ooe-6502/"
-cp "$src/ooe-6502/LOGO-NOTICE.md" "$L/ooe-6502/LOGO-NOTICE.md"
+# ooe-6502's notice of the logo in its splash: TRADEMARKS.md, or LOGO-NOTICE.md at a pin before its rename (2026-12-10)
+if [ -f "$src/ooe-6502/TRADEMARKS.md" ]; then cp "$src/ooe-6502/TRADEMARKS.md" "$L/ooe-6502/TRADEMARKS.md"
+else cp "$src/ooe-6502/LOGO-NOTICE.md" "$L/ooe-6502/LOGO-NOTICE.md"; fi
 cp "$src/ooe-6502/$KIT/LICENSE-CC-BY-SA-4.0.txt" "$L/kit/LICENSE-CC-BY-SA-4.0.txt"
 cp "$src/oodos/oo2/font/README.md" "$L/card/FONT-README.md"
 # The card's own licence files, as it carries them (OOBASIC's, and its font's)
