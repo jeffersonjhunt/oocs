@@ -48,7 +48,8 @@ or a `NOTICE.TXT`:
 > permission. Source: https://github.com/jeffersonjhunt
 
 The owner's wording (2026-12-10), word for word in every product. Say "the MIT License" in full: "Hunt, MIT" reads
-as an employer. The year range runs from the first year to the latest. The repositories' `LICENSE` files keep the licence's own form.
+as an employer. The year range runs from the first year to the latest. The repositories' `LICENSE` files keep the
+licence's own form.
 
 A component whose licence asks for its text to go with it (the GPL's, for example) keeps that file beside it in the
 product, as it is in the repository.
