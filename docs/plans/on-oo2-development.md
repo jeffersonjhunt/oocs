@@ -20,7 +20,7 @@ or Linux machine), and shares its libraries.
 | Piece | Repository | Licence |
 |---|---|---|
 | **D-Flat**, a text-mode window library for OO-2 programs | `oodos` | MIT, with credit to Dr. Dobb's Journal |
-| **EDIT**, a text editor, shipped as `EDIT.APP` | `oodos` | see [the open question](#open-questions) |
+| **EDIT**, a text editor, shipped as `EDIT.APP` | `oodos` | GPL v2, as FreeDOS EDIT |
 | **The BASIC IDE** | `oobasic` | OOBASIC's own notices |
 | **oocc on the OO-2**, then **the C and assembly IDE** | `oocc` | oocc's |
 
@@ -35,9 +35,10 @@ header and library.
 1. **D-Flat on the OO-2** (`oodos`). The library as it was, over a thin port layer: the console's cells, the key
    and mouse events turned into the key codes D-Flat expects, the timer, and files. 30 rows instead of 25. A small
    demo program; tests run headless in the emulator (keys in, the screen's cells checked).
-2. **EDIT** (`oodos`). FreeDOS EDIT's editor on our D-Flat, in place of its own copy. It ships as `EDIT.APP` on the
+2. **EDIT** (`oodos`). FreeDOS EDIT's editor on our D-Flat, in place of its own copy. Its code stays GPL v2, in its
+   own folder with the licence beside it; the D-Flat library it links to stays MIT. It ships as `EDIT.APP` on the
    OODOS card, the first application shipped as a bundle, with its help file inside.
-3. **The BASIC IDE** (`oobasic`), on D-Flat, in the same way as EDIT: edit a program, run it in OOBASIC, and on an
+3. **The BASIC IDE** (`oobasic`), for OOBASIC as it is (line numbers), on D-Flat, in the same way as EDIT: edit a program, run it in OOBASIC, and on an
    error land on the line that failed. OOBASIC may need a small hook for that (run a program from the IDE, then hand
    back the error and its line).
 4. **Can oocc run on the OO-2?** (`oocc`, in parallel with 1-3). Build the compiler, assembler and linker as OODOS
@@ -49,9 +50,8 @@ header and library.
 Each phase is its own branch and milestone, merged on the owner's word. Programs built here use oocc's C, as the SDK
 does; assembly only where speed needs it.
 
-## Open questions
+## Decided
 
-- **EDIT's licence.** FreeDOS EDIT is GPL v2. A port of its code stays GPL v2, in its own folder in `oodos` with the
-  licence beside it, shipped on the card with its source public. The other way is to write our own editor on D-Flat
-  from the meaning of EDIT, and keep it MIT.
-- **Which BASIC the IDE is for:** OOBASIC as it is (line numbers), or a later BASIC without them.
+- **EDIT is ported, under GPL v2** (the owner, 2026-12-09): FreeDOS EDIT's code keeps its licence, in its own folder
+  in `oodos`, shipped on the card with its source public. It is the only GPL code in `oodos`.
+- **The BASIC IDE is for OOBASIC as it is,** with line numbers (the owner, 2026-12-09).
