@@ -27,7 +27,12 @@ A product (the Mac app, the web pages, the OODOS card, the SDK) carries one stat
 or a `NOTICE.TXT`:
 
 > Third-party components are covered by their own licences, as stated in their source. All other code and assets
-> are © One Off Endeavors, under the OOE licence. Source: https://github.com/jeffersonjhunt
+> are Copyright (c) 2024–2026 Jefferson J. Hunt. Released under the MIT License, except the One Off Endeavors logo
+> and the OOCS livery, which are all rights reserved. Source: https://github.com/jeffersonjhunt
+
+The owner's wording (2026-12-10). Say "the MIT License" in full: "Hunt, MIT" reads as an employer. A product that
+carries neither the logo nor the livery leaves out the "except" clause. The year range runs from the first year to the
+latest. The repositories' `LICENSE` files keep the licence's own form.
 
 A component whose licence asks for its text to go with it (the GPL's, for example) keeps that file beside it in the
 product, as it is in the repository.
