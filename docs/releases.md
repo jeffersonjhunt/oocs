@@ -15,8 +15,19 @@ owner's word. `oodos`'s `hw/future/release-<v>.md` records are worked examples (
 5. **The card**, from the candidate that passed, in a fresh build folder: `oodos2-<v>.img`, `.img.gz` and
    `.sha256`. Boot that image on the current kit and check the release's features by hand, and files both ways with
    the last release's card (on a copy).
+6. **The real Mac app.** On the build Mac, the candidate card runs in the Mac app users have (the latest released
+   version) and in one built from `ooe-6502`'s `main`, driven through the app's window by its UI tests
+   (`apps/mac/Tests/OOEUITests`) with real mouse moves, clicks and keys: in EDIT and every other full-screen program
+   on the card, the pointer shows and follows the mouse, shortcuts work after the mouse moves and after a click, a
+   click doesn't redraw the screen, and each key and cursor move is timed against a limit. Screenshots of each step
+   go with the results. Headless suites find causes and guard the everyday gate; the app decides.
+7. **The owner tries it.** The candidate card goes to
+   `https://assets.oneoffendeavors.com/oo-2/oodos/candidates/<v>/` (with its `.sha256`), never to `latest.json`, so
+   no app picks it up on its own; the owner puts it in with Machine ▸ Insert SD Card…. Release waits until the owner
+   says it is good.
 
-The coordinating session verifies the logs, the diff and the checksums before bringing it to the owner.
+The coordinating session verifies the logs, the diff, the checksums and the app's screenshots before bringing it to
+the owner.
 
 ## 2. Release (on the owner's word)
 
