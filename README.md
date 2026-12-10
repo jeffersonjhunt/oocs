@@ -45,6 +45,7 @@ program is [examples/starter](examples/starter/README.md).
 - [docs/repos-and-pins.md](docs/repos-and-pins.md): which repo pins which, and how a pin moves.
 - [docs/kits.md](docs/kits.md): what a machine kit is, and the current ones.
 - [docs/releases.md](docs/releases.md): how a release and a site update go out.
+- [docs/licensing.md](docs/licensing.md): licences, ours and third parties', for every repo and product.
 - [docs/oo2-development.md](docs/oo2-development.md): writing programs for the OO-2, with the SDK.
 - [sdk/](sdk/README.md): how the OO-2 SDK is built; [examples/](examples/): programs to start from.
 - [docs/history/](docs/history/): earlier plans, kept as they were.
