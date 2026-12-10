@@ -33,12 +33,20 @@ The public pages are at [oneoffendeavors.com](https://oneoffendeavors.com/).
 
 **Linked:** `ooamp`, the OO-Amp, an application for the OO-1.
 
+## Writing programs for the OO-2
+
+[docs/oo2-development.md](docs/oo2-development.md) takes you from an empty Linux or Mac machine to a C program
+running on the OO-2, with the OO-2 SDK: one download per platform, built by [sdk/](sdk/README.md). The starter
+program is [examples/starter](examples/starter/README.md).
+
 ## Where things live
 
 - [docs/roadmap.md](docs/roadmap.md): what's next, in order.
 - [docs/repos-and-pins.md](docs/repos-and-pins.md): which repo pins which, and how a pin moves.
 - [docs/kits.md](docs/kits.md): what a machine kit is, and the current ones.
 - [docs/releases.md](docs/releases.md): how a release and a site update go out.
+- [docs/oo2-development.md](docs/oo2-development.md): writing programs for the OO-2, with the SDK.
+- [sdk/](sdk/README.md): how the OO-2 SDK is built; [examples/](examples/): programs to start from.
 - [docs/history/](docs/history/): earlier plans, kept as they were.
 - [livery/](livery/): the system's artwork (every product's plate, in every format) and its design guide,
   [livery/DESIGN.md](livery/DESIGN.md). All rights reserved ([livery/NOTICE.md](livery/NOTICE.md)).

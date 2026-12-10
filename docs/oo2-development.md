@@ -1,0 +1,290 @@
+# Writing programs for the OO-2
+
+This guide takes you from an empty Linux or Mac machine to a C program running on the OO-2 under OODOS 2.x: built,
+put on a card, run in the emulator and tested automatically. You write in C. Assembly is there when you want it or
+need the speed.
+
+Everything comes in one download, the **OO-2 SDK**: the C compiler, OODOS's headers and libraries, the file system's
+tools, the emulator with the machine's kit, the released OODOS card, and three small tools that tie them together.
+You don't install a compiler, and you don't build anything from source.
+
+## 1. What you need
+
+- **Linux** on x86-64 or arm64, with glibc 2.28 or later (Debian 10, Ubuntu 20.04, RHEL 8, Fedora 29 and anything
+  newer);
+  or **macOS** 11 or later, on Apple silicon or Intel.
+- **make**, a **shell**, **tar** and **curl**.
+- **python3**, the one your system already has (3.9 or later). Two of the SDK's tools are Python scripts that use
+  only its standard library. Nothing is installed with pip.
+
+On Debian or Ubuntu:
+
+```
+sudo apt install make python3 curl ca-certificates
+```
+
+On a Mac, the Command Line Tools give make and python3 (3.9):
+
+```
+xcode-select --install
+```
+
+That's all. You don't need cc65, a C compiler for your own machine, CMake or Docker.
+
+## 2. Get the SDK
+
+There is one archive for each platform: `linux-x86_64`, `linux-arm64` and `macos-universal`. Each has a `.sha256`
+beside it. Download both, check the sum, and unpack the archive wherever you like:
+
+```
+V=0.1.0
+P=linux-x86_64                       # or linux-arm64, or macos-universal
+U=https://assets.oneoffendeavors.com/oo-2/sdk/$V
+curl -fLO $U/oo2-sdk-$V-$P.tar.gz
+curl -fLO $U/oo2-sdk-$V-$P.tar.gz.sha256
+sha256sum -c oo2-sdk-$V-$P.tar.gz.sha256          # on a Mac: shasum -a 256 -c ...
+tar -xzf oo2-sdk-$V-$P.tar.gz
+export OO2SDK=$PWD/oo2-sdk-$V-$P
+```
+
+Put the `export` line in your shell's profile, or give `OO2SDK=...` to make each time. Download with curl, as
+above. A Mac marks a file a browser downloads, and then won't run the SDK's tools; if that happens, clear the mark
+with `xattr -dr com.apple.quarantine $OO2SDK`.
+
+`$OO2SDK/README.txt` lists what is inside, and `$OO2SDK/VERSION.txt` says which commit of each part it was built
+from. In short:
+
+| In the SDK | What it is |
+|---|---|
+| `bin/cl65`, `cc65`, `ca65`, `ld65`, `ar65`, `od65` | oocc, the One Off C Compiler, with its assembler and linker |
+| `include/`, `asminc/`, `lib/`, `cfg/` | the headers, the libraries and the link configs, found by the tools without any setting |
+| `bin/oo2-mkcard` | puts your programs on a copy of the OODOS card |
+| `bin/oo2-run` | boots a card in the command-line emulator |
+| `bin/oo2-test` | runs a card headless, typing keys and waiting for text, for tests |
+| `bin/ooe-emulator` | the emulator itself |
+| `bin/mkfs.oofs`, `oofs`, `fsck.oofs` | the tools of OOFS, OODOS's file system |
+| `share/oo2/kit/`, `share/oo2/card/` | the OO-2's ROM and machine file, and the released OODOS card |
+
+## 3. A first program
+
+```c
+#include <stdio.h>
+
+int main(void)
+{
+    printf("Hello from the OO-2!\n");
+    return 0;
+}
+```
+
+Build it, put it on a card, and boot the card:
+
+```
+$OO2SDK/bin/cl65 -t oodos -O -o HELLO.816 hello.c
+$OO2SDK/bin/oo2-mkcard --command HELLO=HELLO.816 hello.img
+$OO2SDK/bin/oo2-run hello.img
+```
+
+The machine boots OODOS, and the shell shows `SYSTEM:/>`. Type `HELLO` and Return. Press Ctrl-] and then `q`
+Return to leave the emulator.
+
+`-t oodos` is the whole recipe: the large data model, OODOS's start-up code and C library, and a `.816` file, the
+program format OODOS loads.
+
+## 4. What to read, and why
+
+Everything is on GitHub, on each repository's `main` branch. Read these as you need them; this guide links to the
+parts it uses.
+
+| Repository | Read it for |
+|---|---|
+| [oodos](https://github.com/jeffersonjhunt/oodos) | **The OODOS 2.x Programmer's Guide** ([docs/oodos2-programmers-guide](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/README.md)): every call your program makes. The [User's Guide](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-users-guide/README.md): the shell, volumes and cards. `oodos2/include/os.h` is the header. |
+| [oocc](https://github.com/jeffersonjhunt/oocc) | The compiler: [doc/oodos.md](https://github.com/jeffersonjhunt/oocc/blob/main/doc/oodos.md) (C programs for OODOS: stack, heap, files, code size), [doc/getting-started.md](https://github.com/jeffersonjhunt/oocc/blob/main/doc/getting-started.md), each tool's options in [doc/guide](https://github.com/jeffersonjhunt/oocc/blob/main/doc/guide/README.md), and the calling convention for assembly in [spec/abi-65816.md](https://github.com/jeffersonjhunt/oocc/blob/main/spec/abi-65816.md). |
+| [oo-2](https://github.com/jeffersonjhunt/oo-2) | The machine: its hardware design, `hw/design.md`, the book behind the video and sound cards. |
+| [ooe-6502](https://github.com/jeffersonjhunt/ooe-6502) | The emulator: its README's "Bring-up tools" (the debugger), and the Mac app's README. |
+| [oofs](https://github.com/jeffersonjhunt/oofs) | OOFS, the file system on the card, and its tools. |
+| [oocs](https://github.com/jeffersonjhunt/oocs) | How the parts fit: this guide, the roadmap, and the starter program in `examples/starter`. |
+
+## 5. Your program's repository
+
+Start from the starter program, [examples/starter](../examples/starter). Without git, take it from GitHub's
+archive of this repository:
+
+```
+curl -fL https://github.com/jeffersonjhunt/oocs/archive/refs/heads/main.tar.gz | tar -xz --strip-components=2 oocs-main/examples/starter
+cd starter && make test
+```
+
+Copy the folder, rename it, and change `NAME` in its Makefile. It is laid out like this:
+
+```
+starter/
+  Makefile           build, card, run, test, clean
+  LICENSE
+  src/starter.c      the program (more .c and .s files go here)
+  test/starter.test  the test: keys to type and text to wait for
+  build/             everything made (keep it out of git)
+```
+
+The Makefile names the SDK by one variable, `OO2SDK`, and calls its tools by their full path. Nothing else needs
+setting: `cl65` finds the compiler, assembler and linker beside itself, and the headers, libraries and link configs
+beside its `bin/` folder.
+
+**A link config** is only needed if your program's layout is unusual. `cl65 -t oodos` uses the SDK's
+`cfg/oodos.cfg`. To change it, copy that file into your repository and link with `-C yours.cfg` (oocc's
+[doc/oodos.md, "Layouts of your own"](https://github.com/jeffersonjhunt/oocc/blob/main/doc/oodos.md#layouts-of-your-own-ld65s-o816-format)).
+
+Add `build/` to `.gitignore`. Pin the SDK version you build with in your README, so that someone else can build
+the same program.
+
+## 6. Building
+
+```
+$OO2SDK/bin/cl65 -t oodos -O -m build/PROG.map -Ln build/PROG.lbl -o build/PROG.816 src/*.c os.lib
+```
+
+- **OODOS's calls** are in `<os.h>`, with their C functions in `os.lib` (name it last on the line). Write
+  `#include <os.h>` with angle brackets: cc65 looks for `"os.h"` only beside your sources. oocc's own
+  `<oodos.h>` is a smaller way in (`oodos_call`), and the two can be used together.
+- **The C library** is there: `printf`, `malloc`, `fopen` and the rest. Files are OODOS's, with OODOS's paths
+  (`SYSTEM:/Data/notes.txt`). `stdout` is the console.
+- **Memory:** pointers are 24 bits, and each object lies within one 64 KB bank. A program's code can span several
+  banks. The stack is 4 KB unless you ask (`--stack-size`). oocc's [doc/oodos.md](https://github.com/jeffersonjhunt/oocc/blob/main/doc/oodos.md)
+  says what each of these means for you.
+- **`-m` and `-Ln`** write the map and the labels, for debugging (section 10). Add `-g` to have static functions'
+  names among the labels too.
+- **Warnings:** treat them as errors. They are almost always real on this target.
+
+**Assembly.** Put a `.s` file among the sources: `cl65 -t oodos` assembles it with ca65 and links it with the C.
+Follow oocc's calling convention ([spec/abi-65816.md](https://github.com/jeffersonjhunt/oocc/blob/main/spec/abi-65816.md)),
+and assemble for the large model (`-t oodos` does). `asminc/os.inc` names OODOS's calls for ca65. A whole program in
+assembly is linked by ld65 with a config of its own, as oocc's doc/oodos.md shows.
+
+## 7. Making a card
+
+An OO-2 card is a FAT card holding OODOS's kernel and its system volume, `SYSTEM.OOF`. `oo2-mkcard` takes a copy of
+the released OODOS card and adds your files:
+
+```
+$OO2SDK/bin/oo2-mkcard --command PROG=build/PROG.816 build/prog.img
+```
+
+- `--command NAME=PATH` puts a program in `SYSTEM:/System/Commands`, so typing `NAME` anywhere runs it. Give a
+  folder instead of a file and it goes in as a bundle (`--command PROG.APP=dir`), with its data beside it.
+- `--put TO=PATH` puts a data file, or a folder, at `TO` on the system volume.
+- `--text TO=PATH` puts a text file there with OODOS's line endings.
+- `--run LINE` adds a line to the shell's `Startup`, so the card runs your program at boot (`--run PROG`).
+- `--file NAME=PATH` adds a file beside `SYSTEM.OOF`: another OOFS volume, for instance. Make one with
+  `mkfs.oofs -s 1M -L Work WORK.OOF`, fill it with `oofs WORK.OOF cp data.bin :data.bin`, add it with
+  `--file WORK.OOF=WORK.OOF` and mount it at boot with `--run "MOUNT WORK: WORK.OOF"`.
+- `--get SYSTEM.OOF=sys.oof` copies a file off a card, to look at it with `oofs sys.oof ls -l`.
+
+The User's Guide's [chapter 4](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-users-guide/04-making-a-card.md)
+explains the card, and [chapter 2](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-users-guide/02-volumes-and-programs.md)
+volumes, programs and Startup. To use a real OO-2, write the image to an SD card with any raw writer.
+
+## 8. Running it
+
+There are three ways to run a card. They run the same machine.
+
+**The command-line emulator**, `oo2-run build/prog.img`. Your terminal is the OO-2's serial port, COM1, and OODOS
+uses COM1 as its console beside the screen. So you see what the console prints and type at the shell. You don't
+see the screen, and your keys reach programs as console characters, not as USB keyboard events. It is the quickest
+way to run a program that talks on the console, and the way tests run (section 9). Add `--fast` to run as fast as
+your computer can, rather than at the OO-2's 10.23 MHz. The card is written through: what OODOS writes to it stays.
+
+**The Mac app** (ooe-6502's, for macOS): the screen, the USB keyboard and mouse, sound, and a terminal on COM1. It
+opens the OO-2 with the latest OODOS card; put your own card in its SD slot from a file. Changes are saved back to
+that file.
+
+**The web page**, [the OO-2's emulator at oneoffendeavors.com](https://oneoffendeavors.com/projects/oo-2/emulator/):
+the same machine in a browser. Its Settings, SD card, Insert… takes your card image.
+
+Use the Mac app or the web page to see graphics and hear sound.
+
+## 9. Testing automatically
+
+`oo2-test` boots a copy of a card headless, as fast as it can, types on COM1, and waits for text. A test is a short
+script:
+
+```
+# test/prog.test
+fail error
+wait SYSTEM:/> 
+type PROG\r
+wait prog: ready
+type \e[C\e[C
+type \e
+wait prog: done
+wait SYSTEM:/> 
+```
+
+- `wait TEXT` waits until COM1 prints `TEXT`, and fails after 60 seconds (`--timeout`).
+- `type TEXT` types it. `\r` is Return, `\e` Esc, `\xHH` any byte.
+- `fail TEXT` fails the test as soon as `TEXT` is printed.
+
+```
+$OO2SDK/bin/oo2-test --transcript build/test.log build/prog.img test/prog.test
+```
+
+Its exit status is 0 when every step passed and 1 when one failed, with the step and the end of what was printed.
+Run it from `make test`, and in CI.
+
+**Design your program to be testable this way.** The emulator gives a test the console only. So:
+
+- read keys from the console as well as from the keyboard's events (`con_status`, `con_getc`). A terminal sends
+  the arrow keys as `Esc [ A` to `Esc [ D`;
+- print a line when the program is ready, and one with its result when it ends;
+- keep the program's logic in functions that a test program can call and check, printing what it finds.
+
+The starter does all three. What a test can't do yet: press USB keys, look at the screen or listen to the sound.
+Check those by hand in the Mac app or on the web page.
+
+## 10. Debugging
+
+**The emulator's debugger.** Press Ctrl-] in `oo2-run` to stop the machine at a `debug>` prompt. `h` lists the
+commands: `x` the registers, `l` disassembles, `f` shows memory, `s` steps, `b` sets a breakpoint, `r` runs on,
+`q` quits. Addresses are 24 bits, written `BB:AAAA` or as six hex digits. ooe-6502's README, "Bring-up tools",
+describes them.
+
+**Labels.** `-Ln build/PROG.lbl` writes your program's labels, and `oo2-run build/prog.img --symbols build/PROG.lbl`
+gives them to the debugger. But they are the addresses the program was linked at, and OODOS moves each segment of a
+program to memory of its choosing when it loads it. To find where a function really is, print its address once:
+
+```c
+printf("draw at %06lx\n", (unsigned long)draw);
+```
+
+The difference from `draw`'s label is the code segment's offset, the same for every function in that segment. Set a
+breakpoint at the real address (`b 06:BD2B`) and run on. Run twice from the same boot, a program has loaded at
+the same place, so the second run stops there.
+
+**printf.** The console works while your program holds the screen: what it prints goes to COM1, which `oo2-run` and
+`oo2-test` show.
+
+**When a program faults** (a `BRK`, a `COP`, or Break on the keyboard), OODOS ends it and gives back the screen,
+the keyboard and the sound card ([chapter 2](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/02-programs.md)
+says how a program ends).
+
+## 11. Where to look for video, sound, input and files
+
+In the [OODOS 2.x Programmer's Guide](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/README.md):
+
+| You want | Read |
+|---|---|
+| How a program starts, ends, runs others, and shares the machine | [chapter 2, programs](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/02-programs.md) |
+| Every call, by number | [chapter 3, the function reference](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/03-function-reference.md) |
+| os.h's C functions | [chapter 4, the C wrappers](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/04-c-wrappers.md) |
+| Files, folders and volumes | [chapter 5, files](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/05-files.md) |
+| The keyboard, mouse, gamepads, timers and COM2 | [chapter 7, devices](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/07-devices.md) |
+| The screen: surfaces, layers, sprites, drawing | [chapter 8, video](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/08-video.md) |
+| Beeps, effects, music, streams, SID tunes and MODs | [chapter 9, sound](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/09-sound.md) |
+| The `.816` program format | [chapter 6](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/06-the-816-format.md) |
+
+oodos's own test programs, in [test/oo2/progs](https://github.com/jeffersonjhunt/oodos/tree/main/test/oo2/progs),
+are working examples of each group: `vidt.c` for video, `sndt.c` for sound, `devt.c` for input and timers,
+`fstest.c` for files.
+
+## 12. Building the SDK itself
+
+You don't need to. If you want to, the scripts are in this repository's [sdk/](../sdk/README.md) folder.

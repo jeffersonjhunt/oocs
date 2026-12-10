@@ -1,0 +1,15 @@
+# The starter, driven over COM1 by oo2-test: boot, run it, move the ball, beep, quit, and see the shell again.
+fail starter: error
+wait SYSTEM:/> 
+type STARTER\r
+wait starter: ready
+# right three times and down once (a terminal's arrows), a key that beeps, then Esc alone
+type \e[C\e[C\e[C\e[B
+type x
+type \e
+wait starter: ended at 164,116 after 1 beep
+wait SYSTEM:/> 
+# the console is the shell's again
+type VER\r
+wait OODOS
+wait SYSTEM:/> 

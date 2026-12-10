@@ -1,0 +1,23 @@
+#!/bin/sh
+# oo2-run: the OO-2 in the command-line emulator, booting a card, at the machine's own speed.
+#
+#   oo2-run [--fast] CARD.img [EMULATOR OPTION...]
+#
+# The terminal is the OO-2's COM1, which OODOS uses as its console beside the screen: type at the prompt as on the
+# machine. Ctrl-] stops the machine at the debugger's prompt (h lists its commands, r runs on, q quits); Ctrl-C quits.
+# --fast runs as fast as this computer can (--clock 0) instead of at 10.23 MHz. The emulator's own options follow
+# the card: --symbols FILE (labels for the debugger: ld65's -Ln), --break ADDR, --halt, --log FILE and the rest
+# (ooe-emulator with no arguments lists them).
+#
+# The card is written through, as a real one is: what OODOS writes to it stays. Run a copy to keep the card as it was.
+set -eu
+sdk=$(cd "$(dirname "$0")/.." && pwd)
+machine=$(sed -n 's/^MACHINE=//p' "$sdk/share/oo2/sdk.conf")
+clock=10227272
+if [ "${1:-}" = --fast ]; then clock=0; shift; fi
+[ $# -ge 1 ] || { sed -n '3,4s/^# //p' "$0" >&2; exit 2; }
+card=$1; shift
+[ -f "$card" ] || { echo "oo2-run: no card $card" >&2; exit 1; }
+for o in "$@"; do [ "$o" = --clock ] && clock=; done
+[ -x "$sdk/bin/ooe-emulator" ] || { echo "oo2-run: this SDK has no command-line emulator (VERSION.txt)" >&2; exit 1; }
+exec "$sdk/bin/ooe-emulator" --machine "$sdk/$machine" ${clock:+--clock "$clock"} --sd "$card" "$@"
