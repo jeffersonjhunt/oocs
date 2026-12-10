@@ -4,11 +4,11 @@
 #
 #   sdk/build-macos.sh [--out DIR] [--without-emulator]
 #
-# Needs Xcode's Command Line Tools (cc, make, lipo, git, curl, python3) and CMake 3.18 or later (from cmake.org or
+# Needs Xcode's Command Line Tools (cc, make, lipo, git, curl, python3) and CMake 3.19 or later (from cmake.org or
 # Homebrew); not Docker. DIR (default build/sdk in this checkout) gets the archive, its .sha256 and the build's log.
 # The sources come by sdk/pins (stage.sh), from the repositories beside this checkout or from GitHub.
-# --without-emulator builds the archive with no command-line emulator, for as long as ooe-6502's doesn't build on
-# macOS (its terminal uses ppoll(), which macOS hasn't); its VERSION.txt then says so.
+# --without-emulator leaves the command-line emulator out (its VERSION.txt then says so): only for a Mac where it
+# doesn't build. CMake is the first on PATH (cmake.org's app: put its Contents/bin on PATH; or Homebrew's).
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 out=$here/../build/sdk
