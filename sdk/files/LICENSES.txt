@@ -1,0 +1,23 @@
+The OO-2 SDK's licences
+=======================
+
+Each part of the SDK keeps the licence of the project it comes from. VERSION.txt names the commit of each.
+
+  oocc/        bin/cc65, ca65, ld65, cl65, ar65, od65; include/, asminc/, lib/, cfg/ (but os.h, os.inc and os.lib,
+               below). oocc's own code is under the zlib licence (LICENSE). It is derived from cc65 (zlib:
+               cc65_LICENSE; cc65-Dunning_NOTICE for John R. Dunning's original compiler), and its C library,
+               OOCLib, from PDCLib (CC0: PDCLib_LICENSE). A program you build links oocc's libraries, on these
+               terms.
+  oodos/       include/os.h, asminc/os.inc, lib/os.lib and share/oo2/tools/mkcard.py: MIT (LICENSE).
+  oofs/        bin/mkfs.oofs, oofs and fsck.oofs: MIT (LICENSE).
+  ooe-6502/    bin/ooe-emulator: MIT (LICENSE). Its CPU core is derived from gianlucag/mos6502 (MIT:
+               mos6502_LICENSE); it carries lieff/minimp3 (CC0: minimp3_LICENSE), and the OO-AP's arithmetic,
+               derived from Microsoft GW-BASIC (MIT: gwbasic_LICENSE). The One Off Endeavors logo, in the video
+               card's splash and the kit's flash, is not MIT: all rights reserved (LOGO-NOTICE.md).
+  kit/         share/oo2/kit/: the OO-2's ROM and machine file, as oo-2 built them (the MANIFEST says from which
+               commit). The ROM holds the IBM VGA 8x16 font from VileR's Ultimate Oldschool PC Font Pack, under
+               CC BY-SA 4.0 (LICENSE-CC-BY-SA-4.0.txt), and the logo (above).
+  card/        share/oo2/card/: the released OODOS card. OODOS is MIT (oodos/LICENSE); its kernel carries the same
+               font (FONT-README.md). OOBASIC, on the card, is derived from Microsoft's GW-BASIC (MIT):
+               OOBASIC-LICENSE.TXT and OOBASIC-LICENSE-FONT.TXT are the card's own copies.
+  sdk/         bin/oo2-run, oo2-mkcard and oo2-test, and the README: MIT (LICENSE).

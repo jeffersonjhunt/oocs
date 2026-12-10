@@ -1,0 +1,54 @@
+The OO-2 SDK
+============
+
+Everything needed to write programs in C (and 65816 assembly) for the OO-2 and its operating system, OODOS 2.x,
+build them, put them on a card and run them in the emulator. VERSION.txt says which version of each part this is.
+
+The guide is docs/oo2-development.md in the oocs repository:
+https://github.com/jeffersonjhunt/oocs/blob/main/docs/oo2-development.md
+
+What is here
+------------
+
+  bin/cl65, cc65, ca65, ld65, ar65, od65
+                    oocc, the One Off C Compiler: compiler, assembler, linker, librarian, object dumper.
+                    `cl65 -t oodos -O -o PROG.816 prog.c os.lib` builds an OODOS program.
+  include/          the C headers: the C library's, <oodos.h> (oocc's) and <os.h> (OODOS's own calls)
+  asminc/           the assembler's includes, with os.inc (OODOS's calls, for ca65)
+  lib/              the libraries: oodos.lib (the C library and start-up for OODOS programs), os.lib (os.h's
+                    calls), and oocc's others
+  cfg/              the link configs: oodos.cfg (cl65 -t oodos), oodos-bank.cfg (--bank-align)
+  bin/mkfs.oofs, oofs, fsck.oofs
+                    OOFS's tools: make a volume, copy files on and off it, check it
+  bin/ooe-emulator  the command-line emulator (ooe-6502's), which runs the OO-2 from its kit
+  bin/oo2-run       boot a card in the emulator: `oo2-run CARD.img`
+  bin/oo2-mkcard    make a card with your programs on it: `oo2-mkcard --command PROG=PROG.816 card.img`
+  bin/oo2-test      run a card headless, by a script of keys to type and text to wait for: `oo2-test CARD.img SCRIPT`
+  share/oo2/kit/    the OO-2's machine file and ROM (the kit the emulator runs)
+  share/oo2/card/   the released OODOS card, and its sha256
+  share/oo2/tools/  oodos's card maker (mkcard.py), which oo2-mkcard uses
+  LICENSES/         each part's licence and notices
+
+Using it
+--------
+
+Unpack it anywhere. The tools find their headers, libraries and configs beside their own bin/ folder, so nothing
+needs installing or setting: put bin/ on PATH, or name the folder in your Makefile (OO2SDK=...; $(OO2SDK)/bin/cl65).
+
+oo2-mkcard and oo2-test are Python 3 scripts: the python3 your system has (3.9 or later) is enough. Nothing else is
+needed but make and a shell.
+
+    export OO2SDK=$PWD/oo2-sdk-<version>-<platform>
+    $OO2SDK/bin/cl65 -t oodos -O -o HELLO.816 hello.c os.lib
+    $OO2SDK/bin/oo2-mkcard --command HELLO=HELLO.816 hello.img
+    $OO2SDK/bin/oo2-run hello.img          (HELLO at the SYSTEM:/> prompt; Ctrl-] then q to quit)
+
+Include OODOS's header as <os.h>, with angle brackets: cc65 looks for "os.h" only beside your sources and in -I
+folders.
+
+Licences
+--------
+
+Each part keeps its own licence: LICENSES/README.txt lists them. The OO-2's ROM and the OODOS card carry the IBM VGA
+8x16 font from VileR's Ultimate Oldschool PC Font Pack, under CC BY-SA 4.0. The card carries OOBASIC, derived from
+Microsoft's GW-BASIC (MIT).

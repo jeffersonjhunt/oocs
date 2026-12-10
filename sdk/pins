@@ -1,0 +1,18 @@
+# The OO-2 SDK's pins: what each SDK archive is built from (sdk/README.md). Each repository's pin is a full commit
+# on that repository's main; the card is the released OODOS card, by its URL and both sha256s, as the assets site's
+# latest.json named it when the pin was set. A line is NAME=value; '#' starts a comment.
+
+SDK_VERSION=0.1.0
+
+OOCC_PIN=5936b8d93f72d6dfcf610bc10150a59c864dfcc3
+OODOS_PIN=27c23241289a86153487558cacdfdc1c2f10322e
+OOFS_PIN=05663a5698d0480d6403401b06e608f0ac86ce4d
+OOE6502_PIN=f376697fa960f2fcf90d656fab04090eed5630d3
+
+KIT=oo2/0.12
+
+CARD_VERSION=2.4
+CARD_URL=https://assets.oneoffendeavors.com/oo-2/oodos/2.4/oodos2-2.4.img.gz
+CARD_GZ_SHA256=ed8b3f458835372631c8e1540aa2b262df21e37fc21768770ad349d212ebd7d3
+CARD_IMG_SHA256=7ac44033816a31baa1160c5315c9c48ba5de54487ba1b1f17d54469bfd2df1de
+CARD_LATEST=https://assets.oneoffendeavors.com/oo-2/oodos/latest.json

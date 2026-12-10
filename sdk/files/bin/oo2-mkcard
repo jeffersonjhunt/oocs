@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""oo2-mkcard: an OO-2 card with your programs on it, made from the SDK's OODOS card (or another).
+
+    oo2-mkcard [--base CARD] [--command NAME=PATH]... [--put TO=PATH]... [--text TO=PATH]...
+               [--startup FILE] [--run LINE]... [--file NAME=PATH]... OUT.img
+    oo2-mkcard [--base CARD] --get NAME=PATH...
+
+The card is the base card (the SDK's released OODOS card unless --base names another) with these changes:
+
+  --command NAME=PATH  a program in SYSTEM:/System/Commands, run by typing NAME at the prompt: a .816 file (type
+                       X816), or a folder, which goes in as a bundle (NAME.APP, run as NAME)
+  --put TO=PATH        a file, or a folder and all in it, at TO on SYSTEM: (data for a program, say)
+  --text TO=PATH       an ASCII text file at TO on SYSTEM:, its lines ended by CR LF, its type TEXT
+  --startup FILE       FILE as SYSTEM:/System/Startup, the shell's commands at boot
+  --run LINE           LINE added to the end of Startup (a command to run at boot); may be given again
+  --file NAME=PATH     a file in the card's FAT root, beside SYSTEM.OOF: another OOFS volume, say, for Startup to
+                       MOUNT (oodos's User's Guide, chapter 4)
+  --get NAME=PATH      copy a file out of the card's FAT root (SYSTEM.OOF, say) to PATH; with no OUT.img, only that
+
+The base card isn't changed. The card is FAT16, as oodos's tools/mkcard.py writes it (the SDK carries a copy);
+SYSTEM.OOF is changed by the oofs tool beside this one (or OOFS). Python 3.9 or later, its standard library only.
+"""
+
+import argparse
+import importlib.util
+import os
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+SDK = os.path.dirname(HERE)
+
+
+def conf():
+    """The SDK's share/oo2/sdk.conf as a dict."""
+    d = {}
+    with open(os.path.join(SDK, "share", "oo2", "sdk.conf"), encoding="ascii") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                d[k] = v
+    return d
+
+
+def fat_files(card):
+    """The files in a FAT12/16 card image's root folder, in their order: [(name, bytes)]. No subfolders."""
+    bps, spc, reserved, fats, root_entries, total16, _media, fat_sectors = struct.unpack_from("<HBHBHHBH", card, 11)
+    if bps == 0 or spc == 0 or fats == 0 or fat_sectors == 0:
+        raise ValueError("not a FAT card image")
+    root = (reserved + fats * fat_sectors) * bps
+    data = root + root_entries * 32
+    clusters = ((total16 or struct.unpack_from("<I", card, 32)[0]) * bps - data) // (spc * bps)
+    fat16 = clusters >= 4085
+    fat = card[reserved * bps:(reserved + fat_sectors) * bps]
+
+    def next_cluster(c):
+        if fat16:
+            return struct.unpack_from("<H", fat, c * 2)[0]
+        v = struct.unpack_from("<H", fat, c * 3 // 2)[0]
+        return v >> 4 if c & 1 else v & 0xFFF
+
+    end = 0xFFF8 if fat16 else 0xFF8
+    files = []
+    for i in range(root_entries):
+        e = card[root + i * 32:root + i * 32 + 32]
+        if e[0] == 0:
+            break
+        if e[0] == 0xE5 or e[11] & 0x08 or e[11] & 0x10 or e[11] == 0x0F:
+            continue                            # deleted, the label, a folder, a long name's piece
+        base = e[0:8].decode("latin-1").rstrip()
+        ext = e[8:11].decode("latin-1").rstrip()
+        name = base + ("." + ext if ext else "")
+        first = struct.unpack_from("<H", e, 26)[0]
+        size = struct.unpack_from("<I", e, 28)[0]
+        out = bytearray()
+        c = first
+        while size and 2 <= c < end and len(out) < size:
+            at = data + (c - 2) * spc * bps
+            out += card[at:at + spc * bps]
+            c = next_cluster(c)
+        if len(out) < size:
+            raise ValueError(f"{name}: its clusters end before its size")
+        files.append((name, bytes(out[:size])))
+    return files
+
+
+def load_mkcard():
+    path = os.path.join(SDK, "share", "oo2", "tools", "mkcard.py")
+    spec = importlib.util.spec_from_file_location("oo2_mkcard_fat", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def pair(s, what):
+    if "=" not in s:
+        raise SystemExit(f"oo2-mkcard: {what} wants NAME=PATH, not {s!r}")
+    return s.split("=", 1)
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(prog="oo2-mkcard", description="an OO-2 card with your programs on it")
+    ap.add_argument("--base", help="the card to start from (default: the SDK's OODOS card)")
+    ap.add_argument("--command", action="append", default=[], metavar="NAME=PATH")
+    ap.add_argument("--put", action="append", default=[], metavar="TO=PATH")
+    ap.add_argument("--text", action="append", default=[], metavar="TO=PATH")
+    ap.add_argument("--startup", metavar="FILE")
+    ap.add_argument("--run", action="append", default=[], metavar="LINE")
+    ap.add_argument("--file", action="append", default=[], metavar="NAME=PATH")
+    ap.add_argument("--get", action="append", default=[], metavar="NAME=PATH")
+    ap.add_argument("out", nargs="?", help="the new card image")
+    a = ap.parse_args(argv)
+    if not a.out and not a.get:
+        ap.error("give OUT.img (or --get)")
+
+    base = a.base or os.path.join(SDK, conf()["CARD"])
+    with open(base, "rb") as f:
+        card = f.read()
+    files = fat_files(card)
+    names = [n.upper() for n, _ in files]
+
+    for g in a.get:
+        name, path = pair(g, "--get")
+        if name.upper() not in names:
+            raise SystemExit(f"oo2-mkcard: {base} has no {name} (it has {', '.join(names)})")
+        with open(path, "wb") as f:
+            f.write(files[names.index(name.upper())][1])
+    if not a.out:
+        return 0
+
+    oofs_tool = os.environ.get("OOFS") or os.path.join(HERE, "oofs")
+    if not os.path.exists(oofs_tool):
+        oofs_tool = shutil.which("oofs") or "oofs"
+
+    with tempfile.TemporaryDirectory() as tmp:
+        sysoof = None
+        if "SYSTEM.OOF" in names:
+            sysoof = os.path.join(tmp, "SYSTEM.OOF")
+            with open(sysoof, "wb") as f:
+                f.write(files[names.index("SYSTEM.OOF")][1])
+        elif a.command or a.put or a.text or a.startup or a.run:
+            raise SystemExit(f"oo2-mkcard: {base} has no SYSTEM.OOF to put things on")
+
+        def oofs(*args, check=True):
+            r = subprocess.run([oofs_tool, sysoof, *args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            if check and r.returncode:
+                raise SystemExit(f"oo2-mkcard: oofs {' '.join(args)}: {r.stdout.decode(errors='replace').strip()}")
+            return r.returncode
+
+        def parent(to):
+            d = os.path.dirname(to.strip("/"))
+            if d:
+                oofs("mkdir", "-p", d)
+
+        def put(path, to):
+            to = to.strip("/")
+            parent(to)
+            if os.path.isdir(path):
+                oofs("rm", "-r", "-f", to, check=False)
+                oofs("cp", "-r", path, ":" + to)
+            else:
+                oofs("cp", "-f", path, ":" + to)
+
+        for c in a.command:
+            name, path = pair(c, "--command")
+            to = "System/Commands/" + name
+            put(path, to)
+            if os.path.isdir(path):
+                oofs("flags", to, "+bundle")
+            else:
+                oofs("settype", to, "X816")
+        for p in a.put:
+            to, path = pair(p, "--put")
+            put(path, to)
+        for t in a.text:
+            to, path = pair(t, "--text")
+            with open(path, encoding="ascii") as f:
+                lines = f.read().splitlines()
+            text = os.path.join(tmp, "text")
+            with open(text, "w", encoding="ascii", newline="") as f:
+                f.write("".join(line + "\r\n" for line in lines))
+            put(text, to)
+            oofs("settype", to.strip("/"), "TEXT")
+        if a.startup or a.run:
+            startup = os.path.join(tmp, "Startup")
+            if a.startup:
+                shutil.copyfile(a.startup, startup)
+            else:
+                oofs("cp", ":System/Startup", startup)
+            with open(startup, "rb") as f:
+                body = f.read()
+            if a.run:
+                if body and not body.endswith(b"\n"):
+                    body += b"\n"
+                body += "".join(line + "\n" for line in a.run).encode("ascii")
+            with open(startup, "wb") as f:
+                f.write(body)
+            put(startup, "System/Startup")
+            oofs("settype", "System/Startup", "TEXT")
+
+        if sysoof:
+            with open(sysoof, "rb") as f:
+                files[names.index("SYSTEM.OOF")] = ("SYSTEM.OOF", f.read())
+        for x in a.file:
+            name, path = pair(x, "--file")
+            with open(path, "rb") as f:
+                blob = f.read()
+            if name.upper() in names:
+                files[names.index(name.upper())] = (name.upper(), blob)
+            else:
+                files.append((name.upper(), blob))
+                names.append(name.upper())
+
+        image = load_mkcard().make_card(files)
+        part = a.out + ".part"
+        with open(part, "wb") as f:
+            f.write(image)
+        os.replace(part, a.out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
