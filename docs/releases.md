@@ -54,7 +54,7 @@ Proposed with the Mac app's change to run the latest OODOS. **Not yet in use.**
    end-to-end tests' version words follow. The emulator core is unchanged unless the release needs it.
 2. `ooe-site`, a branch: the OO-2 emulator vendored from that commit (`MACHINE=oo2 scripts/vendor-emulator.sh`),
    and the OO-2 page's text for the release.
-3. The tests those files map to. The vendored page was scanned for protected material when ooe-6502 built it.
+3. The tests those files map to.
 4. **Staging:** a dry run read, then the sync and invalidation; the pages, the OO-2's browser tests and the OO-1's
    quick ones, and a look by hand.
 5. **Production, only on the owner's word:** the same build, the same dry run and sync, then the quick browser tests

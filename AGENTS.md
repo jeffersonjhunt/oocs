@@ -41,8 +41,6 @@ Rules for any agent working on the One Off Computer System. The repos are listed
   fetched back and checked. Never to a repo's releases.
 - The website goes to staging first. **Production only on the owner's word**, from the coordinating session. Branches
   are merged after production, not before.
-- ooe-6502 scans every build of its web pages for protected material as it makes them, and a match fails the build.
-  The site only copies such a build, so it needs no scan of its own.
 
 ## Content
 
