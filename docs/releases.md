@@ -1,9 +1,29 @@
 # Releases
 
-How an OODOS release, and the site update that follows it, go out. Each step after preparation waits for the
+How an OODOS release, and the site update that follows it, go out. Each step after acceptance waits for the
 owner's word. `oodos`'s `hw/future/release-<v>.md` records are worked examples (2.3.1 and 2.4).
 
-## 1. Prepare (on the owner's word)
+**Nothing is closed before it is accepted** (the owner, 2026-12-11: "we should not be doing a release or closing a
+release before its been accepted. The current pattern just ends up killing a release and causing rework."). The owner
+uses what a release brings, as a user would, before the release is prepared: preparing (the version, the record, the
+full check, the card) comes after the owner accepts it, and the release after that.
+
+## 0. Acceptance: the owner uses it first
+
+1. **Early, for anything new a user sees.** A new program, or a big change to one, goes to the owner at its first
+   usable milestone, before later milestones are built on it: a card built from the branch or from `main`, with a
+   short list of what to try and the nearest thing that exists to judge it by (EDIT, for a full-screen program).
+   What the owner finds is fixed, or written down for later, before the next milestone starts.
+2. **The release's acceptance card.** When everything meant for the release is on `main`, a card is built from
+   `main` as it is (no version change): the changed suites have passed on each branch, and the pinned `oobasic`'s
+   tests run against it. It goes to `https://assets.oneoffendeavors.com/oo-2/oodos/candidates/<v>-uat<n>/` (with its
+   `.sha256`), never to `latest.json`, with what's new and what to try. It runs first in the real Mac app (step 6
+   below), so the owner's time goes on using it, not on finding what a test would.
+3. **What the owner finds is fixed on `main`**, by branches as usual, and a new acceptance card (`uat<n+1>`) goes out.
+   This repeats until the owner says the release is accepted. Until then nothing is prepared: no release branch, no
+   version, no record.
+
+## 1. Prepare (once the owner has accepted it)
 
 1. A branch `release/<v>` in `oodos`, off `main`.
 2. The version and build: the banner, `VER` and `OS_VERSION` say it; the books' examples match.
@@ -23,10 +43,11 @@ owner's word. `oodos`'s `hw/future/release-<v>.md` records are worked examples (
    go with the results. Headless suites find causes and guard the everyday gate; the app decides. How to run it (the
    scheme `OODOSCard`, the card named by `TEST_RUNNER_OOE_UI_CARD` with its sha256): `ooe-6502`'s
    `docs/mac-release.md`, "An OODOS card in the real app".
-7. **The owner tries it.** The candidate card goes to
+7. **The owner checks the final card.** It goes to
    `https://assets.oneoffendeavors.com/oo-2/oodos/candidates/<v>/` (with its `.sha256`), never to `latest.json`, so
-   no app picks it up on its own; the owner puts it in with Machine ▸ Insert SD Card…. Release waits until the owner
-   says it is good.
+   no app picks it up on its own; the owner puts it in with Machine ▸ Insert SD Card…. It differs from the accepted
+   card only by its version and record, so this is a quick look, not a second acceptance; anything new the owner finds
+   goes back to step 0 and the release branch waits. Release waits until the owner says it is good.
 
 The coordinating session verifies the logs, the diff, the checksums and the app's screenshots before bringing it to
 the owner.
