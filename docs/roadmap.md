@@ -26,8 +26,8 @@ The headline is **Basic 2.0** and **comparing files**. Each item ends its milest
 2. **Arranging windows and Compare** in D-Flat, for EDIT and Basic (oodos `hw/future/dflat-compare.md`): Tile and
    Cascade; Compare side by side with differences coloured and copied across; Basic's compare after Basic 2.0's
    first milestone.
-3. **The shell** (oodos `hw/future/shell-programs.md`, to be decided): CLS, the arrow keys and a history of 10 on
-   the screen; most commands moved out into programs, with TREE, MOVE, HELP from files, ZIP and UNZIP.
+3. **The shell** (oodos `hw/future/shell-programs.md`, decided): CLS, the arrow keys, line editing and a history
+   of 10 on the screen, and in the Mac app Command and Option with the arrows; most commands moved out into programs, with TREE, MOVE, HELP from files, ZIP and UNZIP.
 4. **Fixes:** keys lost just after an INPUT prompt, D-Flat's repaint speed, Basic's window title, the flaky
    pointer test.
 
