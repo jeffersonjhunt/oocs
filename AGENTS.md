@@ -34,7 +34,8 @@ Rules for any agent working on the One Off Computer System. The repos are listed
 
 ## Releases and deploys
 
-- The order is in [docs/releases.md](docs/releases.md): prepare on a release branch, then merge, tag and publish on
+- The order is in [docs/releases.md](docs/releases.md): the owner uses and accepts it first, then prepare on a
+  release branch, then merge, tag and publish on
   the owner's word.
 - **Release binaries go to the assets site** (`assets.oneoffendeavors.com`), with a `.sha256` beside each, and are
   fetched back and checked. Never to a repo's releases.
