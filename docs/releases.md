@@ -11,11 +11,11 @@ full check, the card) comes after the owner accepts it, and the release after th
 ## 0. Acceptance: the owner uses it first
 
 **Pre-release versions.** Nothing handed to anyone carries a released version. Right after a release, `main` moves to
-the next planned version, marked beta: for OODOS the banner and `VER` say `OODOS 2.7 beta (build 48)`, and
+the next planned version, marked beta: for OODOS the banner and `VER` say `OODOS 2.7 beta build 48`, and
 `OS_VERSION` gives 2.7 with `OSVF_DEV` set. If the plan changes (2.6.2, not 2.7), `main`'s version changes with it.
 Every card built for anyone to try gets its own build number, raised by a one-line commit on `main` just before it is
 built, so two cards with one number are the same card. The release drops "beta", clears `OSVF_DEV` and takes the next
-build: `OODOS 2.7 (build 50)`. The Mac app's version stays numeric, as macOS wants, and its build number is already
+build: `OODOS 2.7 build 49`, as 2.7 was. The Mac app's version stays numeric, as macOS wants, and its build number is already
 unique (the build's UTC time); a pre-release build carries a beta label, shown in the window's title and the About
 panel (`Version 1.3.1 beta (202612111647)`), which the release build drops. Candidates' folders and files say the
 same: `oo-2/oodos/candidates/2.7-beta-b49/oodos2-2.7-beta-b49.img.gz`, `ooe/mac/candidates/1.3.1-beta-<build>/`.
