@@ -1,7 +1,7 @@
 # Roadmap (2026-12-11)
 
-Where we are: OODOS 2.x is at **2.7** (prepared; released on the owner's word) with Basic 1.0 and EDIT on the card,
-the Mac app at **1.3.1**, the OO-2 SDK published, and oocc at 1.0. The plan this replaces is in
+Where we are: OODOS 2.x is at **2.7** (released 2026-12-11) with Basic 1.0 and EDIT on the card, the Mac app at
+**1.3.1**, the OO-2 SDK published, and oocc at 1.0. The plan this replaces is in
 [history/](history/roadmap-2026-12-09.md).
 
 Every release follows [releases.md](releases.md): the owner accepts it from a beta card before it is prepared, and
@@ -52,10 +52,14 @@ The path to **GW6**, OOBASIC's single-precision arithmetic on the OO-AP card: AP
 0.13), APE6 (the card in the emulator, off by default), APD2's scalar half, then GW6; `ooap`'s AP5-AP7 beside it;
 GW8 after GW6. Waits behind 2.8.
 
-## To design, not yet scheduled
+## OODOS 2.9: the font manager
 
-- **A font table in OODOS,** so a program can use the console's font or load fonts without copying them (follows
-  the video card's text design, c2).
+Fonts kept in `SYSTEM:/System/Fonts` as **PSF2**, made from **BDF** sources by a host tool (which also takes PCF and
+OTB); loaded on demand into the video card's memory (an 8x16 font is 4 KB: a 512 KB budget holds 128) and shared by
+handle, so a program never copies a font; calls to open, close, list and install; a Font choice in D-Flat's Display.
+A curated set of free fonts, chosen by the owner in BDF, each licence listed. Design note first (2.8), built in 2.9.
+
+## To design, not yet scheduled
 - **OODOS's deferred list** from the 2.0 freeze: environment variables, Exec, callable modules, pipes.
 - OOBASIC's random files writing at each `PUT`; the ten-program memory-pool stress test.
 
@@ -72,7 +76,8 @@ GW8 after GW6. Waits behind 2.8.
 
 ## The recommended order
 
-1. Release 2.7 and 1.3.1.
+1. OODOS 2.7 and the Mac app 1.3.1: released 2026-12-11.
 2. OODOS 2.8: Basic 2.0 milestone 1 and the shell's milestone 1 first, then Compare A-B, then the rest.
 3. oocc 1.5 beside 2.8 (it touches no card until its pin moves).
-4. The OO-AP path to GW6 after 2.8.
+4. The font manager in 2.9, with the owner's fonts.
+5. The OO-AP path to GW6 after 2.8.
