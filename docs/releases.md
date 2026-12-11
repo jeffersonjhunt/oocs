@@ -20,7 +20,9 @@ owner's word. `oodos`'s `hw/future/release-<v>.md` records are worked examples (
    (`apps/mac/Tests/OOEUITests`) with real mouse moves, clicks and keys: in EDIT and every other full-screen program
    on the card, the pointer shows and follows the mouse, shortcuts work after the mouse moves and after a click, a
    click doesn't redraw the screen, and each key and cursor move is timed against a limit. Screenshots of each step
-   go with the results. Headless suites find causes and guard the everyday gate; the app decides.
+   go with the results. Headless suites find causes and guard the everyday gate; the app decides. How to run it (the
+   scheme `OODOSCard`, the card named by `TEST_RUNNER_OOE_UI_CARD` with its sha256): `ooe-6502`'s
+   `docs/mac-release.md`, "An OODOS card in the real app".
 7. **The owner tries it.** The candidate card goes to
    `https://assets.oneoffendeavors.com/oo-2/oodos/candidates/<v>/` (with its `.sha256`), never to `latest.json`, so
    no app picks it up on its own; the owner puts it in with Machine ▸ Insert SD Card…. Release waits until the owner
