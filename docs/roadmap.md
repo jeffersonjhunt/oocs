@@ -1,42 +1,69 @@
-# Roadmap (2026-12-09)
+# Roadmap (2026-12-11)
 
-Where we are: the emulator runs machines from their kits, the OO-2 boots its own ROM, and OODOS 2.x is at **2.4**,
-live in the site's OO-2 emulator. The earlier plan is in [history/](history/roadmap-after-split-2026-12-01.md).
+Where we are: OODOS 2.x is at **2.7** (prepared; released on the owner's word) with Basic 1.0 and EDIT on the card,
+the Mac app at **1.3.1**, the OO-2 SDK published, and oocc at 1.0. The plan this replaces is in
+[history/](history/roadmap-2026-12-09.md).
 
-## Running
+Every release follows [releases.md](releases.md): the owner accepts it from a beta card before it is prepared, and
+anything new a user sees goes to the owner at its first usable milestone.
 
-- **The OO-2 SDK:** C programs with oocc, built on a Mac or Linux machine using the Python the OS ships, from one
-  download per platform, with a guide and a starter program.
-- **Developing on the OO-2 itself,** in parallel: D-Flat, EDIT, the BASIC IDE, oocc on the machine, the C and
-  assembly IDE ([plans/on-oo2-development.md](plans/on-oo2-development.md)).
+## Done since 2.4
 
-## Next: the OO-AP and OOBASIC's arithmetic
+- **The OO-2 SDK:** one download per platform, a guide and a starter program; C with oocc, no cc65 or new Python.
+- **On the OO-2 itself:** D-Flat as a library, EDIT 1.0 (from FreeDOS Edit, GPL) and Basic 1.0 (OOBASIC's IDE),
+  each with undo and redo, Find and Replace that wrap, and an idle CPU when waiting.
+- **OODOS 2.5 to 2.7:** EDIT and Basic on the card, `-` switches everywhere (the `/` forms removed in 2.7), the
+  timed input wait, F5 in Basic from 26 s to about 2 s, fully buffered C files.
+- **The Mac app 1.2 to 1.3.1:** the OO-2 by default, the mouse, Command keys as Control keys, Caps Lock in step.
+- **Process:** acceptance first, beta versions on `main`, licences stated once, the names and logos as trademarks.
 
-The path to **GW6**, OOBASIC's single-precision arithmetic on the OO-AP card:
+## OODOS 2.8 (next)
 
-1. **APO2:** the OO-AP card on the OO-2, in a new kit, 0.13.
-2. **APE6:** the card in the emulator, behind a switch that is off by default.
-3. **APD2's scalar half:** single numbers only.
-4. **GW6.**
+The headline is **Basic 2.0** and **comparing files**. Each item ends its milestones with a beta card the owner tries.
 
-Beside it, `ooap`'s milestones AP5-AP7 (AP5: the transcendental functions and number-to-text conversion), released
-as ooap 0.3-0.5. **GW8** follows GW6.
+1. **Basic 2.0** ((oobasic `docs/basic-ide-2.8.md`)): several programs open at once (F5 runs the active one), options
+   saved, EDIT's useful menu items, a run in the program's own folder, "Basic 2.0" on the card.
+2. **Arranging windows and Compare** in D-Flat, for EDIT and Basic (oodos `hw/future/dflat-compare.md`): Tile and
+   Cascade; Compare side by side with differences coloured and copied across; Basic's compare after Basic 2.0's
+   first milestone.
+3. **The shell** (oodos `hw/future/shell-programs.md`, to be decided): CLS, the arrow keys and a history of 10 on
+   the screen; most commands moved out into programs, with TREE, MOVE, HELP from files, ZIP and UNZIP.
+4. **Fixes:** keys lost just after an INPUT prompt, D-Flat's repaint speed, Basic's window title, the flaky
+   pointer test.
 
-## OODOS 2.x follow-ups
+## oocc
 
-- OOBASIC's random files: each `PUT` writes to the card at once (about 0.14 s).
-- A ten-program stress test ran out of a kernel memory pool: look at it before many programs run at once.
-- Pipes: deferred.
-- For `oocc`, optional: let its linker handle data stored in one place and copied to another at start-up.
+1. **1.5:** frames over 255 bytes, struct returns and C99 in the front end, the `__far` qualifier, the `--model`
+   option (`--data-model` deprecated first), C5 steps 1 and 2 (a faster OODOS library; ca65 and ld65 running on the
+   OO-2). SMALL only if a measurement says it pays (oocc `plans/models-1.5.md`, under review).
+2. **1.6:** cc65 compiling itself on the OO-2. Its measured speed decides the C and assembly IDE.
+3. **An Objective-C spike:** a runtime of our own and a measured message send, with objc1 as a prototype only;
+   then an Objective-C front end of oocc's own (oocc `plans/roadmap.md`).
+4. **2.0:** Objective-C programs on OODOS.
 
-## The site
+## Developing on the OO-2
 
-- The OO-2 page's launch picture still shows OODOS 2.0.
+[plans/on-oo2-development.md](plans/on-oo2-development.md): D-Flat, EDIT and Basic are done; next the C and
+assembly IDE in oocc, once cc65 runs on the machine (oocc 1.6).
+
+## The OO-AP and OOBASIC's arithmetic
+
+The path to **GW6**, OOBASIC's single-precision arithmetic on the OO-AP card: APO2 (the card on the OO-2, kit
+0.13), APE6 (the card in the emulator, off by default), APD2's scalar half, then GW6; `ooap`'s AP5-AP7 beside it;
+GW8 after GW6. Waits behind 2.8.
+
+## To design, not yet scheduled
+
+- **A font table in OODOS,** so a program can use the console's font or load fonts without copying them (follows
+  the video card's text design, c2).
+- **OODOS's deferred list** from the 2.0 freeze: environment variables, Exec, callable modules, pipes.
+- OOBASIC's random files writing at each `PUT`; the ten-program memory-pool stress test.
 
 ## Housekeeping
 
-- One flaky OO-2 browser test (the debugger's).
-- Two old unmerged branches: `ooe-6502` `docs/ooap-plan`, `oo-2` `feat/apo1-ooap-pointer`.
+- Licence files beside third-party code in oo-1 and oo-2 (KiCad symbols) and ooap (GW-BASIC).
+- oocc's test harness on OODOS 2.3 and later cards; two small C-library bugs.
+- Old unmerged branches: `ooe-6502` `docs/ooap-plan`, `oo-2` `feat/apo1-ooap-pointer`.
 
 ## Long horizon (no dates)
 
@@ -45,8 +72,7 @@ as ooap 0.3-0.5. **GW8** follows GW6.
 
 ## The recommended order
 
-1. The OO-2 SDK and its guide.
-2. The OO-AP path to GW6.
-3. The small OODOS follow-ups, bundled into a 2.5 when GW6 is ready.
-
-Developing on the OO-2 itself runs beside all three.
+1. Release 2.7 and 1.3.1.
+2. OODOS 2.8: Basic 2.0 milestone 1 and the shell's milestone 1 first, then Compare A-B, then the rest.
+3. oocc 1.5 beside 2.8 (it touches no card until its pin moves).
+4. The OO-AP path to GW6 after 2.8.
