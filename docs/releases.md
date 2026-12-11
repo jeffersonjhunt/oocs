@@ -10,23 +10,36 @@ full check, the card) comes after the owner accepts it, and the release after th
 
 ## 0. Acceptance: the owner uses it first
 
+**Pre-release versions.** Nothing handed to anyone carries a released version. Right after a release, `main` moves to
+the next planned version, marked beta: for OODOS the banner and `VER` say `OODOS 2.7 beta (build 48)`, and
+`OS_VERSION` gives 2.7 with `OSVF_DEV` set. If the plan changes (2.6.2, not 2.7), `main`'s version changes with it.
+Every card built for anyone to try gets its own build number, raised by a one-line commit on `main` just before it is
+built, so two cards with one number are the same card. The release drops "beta", clears `OSVF_DEV` and takes the next
+build: `OODOS 2.7 (build 50)`. The Mac app's version stays numeric, as macOS wants, and its build number is already
+unique (the build's UTC time); a pre-release build carries a beta label, shown in the window's title and the About
+panel (`Version 1.3.1 beta (202612111647)`), which the release build drops. Candidates' folders and files say the
+same: `oo-2/oodos/candidates/2.7-beta-b49/oodos2-2.7-beta-b49.img.gz`, `ooe/mac/candidates/1.3.1-beta-<build>/`.
+Any other product's first pre-release follows the same pattern: the next version, "beta", a unique build. (The
+owner, 2026-12-11.)
+
 1. **Early, for anything new a user sees.** A new program, or a big change to one, goes to the owner at its first
    usable milestone, before later milestones are built on it: a card built from the branch or from `main`, with a
    short list of what to try and the nearest thing that exists to judge it by (EDIT, for a full-screen program).
    What the owner finds is fixed, or written down for later, before the next milestone starts.
 2. **The release's acceptance card.** When everything meant for the release is on `main`, a card is built from
-   `main` as it is (no version change): the changed suites have passed on each branch, and the pinned `oobasic`'s
-   tests run against it. It goes to `https://assets.oneoffendeavors.com/oo-2/oodos/candidates/<v>-uat<n>/` (with its
+   `main` as it is (its beta version, with the build raised for it): the changed suites have passed on each branch, and the pinned `oobasic`'s
+   tests run against it. It goes to `https://assets.oneoffendeavors.com/oo-2/oodos/candidates/<v>-beta-b<build>/` (with its
    `.sha256`), never to `latest.json`, with what's new and what to try. It runs first in the real Mac app (step 6
    below), so the owner's time goes on using it, not on finding what a test would.
-3. **What the owner finds is fixed on `main`**, by branches as usual, and a new acceptance card (`uat<n+1>`) goes out.
+3. **What the owner finds is fixed on `main`**, by branches as usual, and a new acceptance card, with the next build, goes out.
    This repeats until the owner says the release is accepted. Until then nothing is prepared: no release branch, no
    version, no record.
 
 ## 1. Prepare (once the owner has accepted it)
 
 1. A branch `release/<v>` in `oodos`, off `main`.
-2. The version and build: the banner, `VER` and `OS_VERSION` say it; the books' examples match.
+2. The version and build: "beta" dropped, `OSVF_DEV` cleared, the next build; the banner, `VER` and `OS_VERSION`
+   say it; the books' examples match. After the release, `main` moves on to the next version's beta (step 0).
 3. The record, `hw/future/release-<v>.md`: what's new for a user, the freeze check since the last release (only
    additions, each with its interface version raised and its book entry), what a user or program of the last release
    notices.
