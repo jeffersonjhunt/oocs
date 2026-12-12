@@ -52,12 +52,16 @@ The path to **GW6**, OOBASIC's single-precision arithmetic on the OO-AP card: AP
 0.13), APE6 (the card in the emulator, off by default), APD2's scalar half, then GW6; `ooap`'s AP5-AP7 beside it;
 GW8 after GW6. Waits behind 2.8.
 
-## OODOS 2.9: the font manager
+## OODOS 2.9: the font manager, and tidier output
 
 Fonts kept in `SYSTEM:/System/Fonts` as **PSF2**, made from **BDF** sources by a host tool (which also takes PCF and
 OTB); loaded on demand into the video card's memory (an 8x16 font is 4 KB: a 512 KB budget holds 128) and shared by
 handle, so a program never copies a font; calls to open, close, list and install; a Font choice in D-Flat's Display.
 A curated set of free fonts, chosen by the owner in BDF, each licence listed. Design note first (2.8), built in 2.9.
+
+**Tidier output from the system's commands**, VER, INFO and STATUS first: laid out to fit the 80-column screen and
+easy to read (VER's interfaces line runs past column 80 today). The owner is drawing an example of each; the commands
+are built to match them, in the shell or in the programs that 2.8 moves them into.
 
 ## To design, not yet scheduled
 - **OODOS's deferred list** from the 2.0 freeze: environment variables, Exec, callable modules, pipes.
@@ -79,5 +83,5 @@ A curated set of free fonts, chosen by the owner in BDF, each licence listed. De
 1. OODOS 2.7 and the Mac app 1.3.1: released 2026-12-11.
 2. OODOS 2.8: Basic 2.0 milestone 1 and the shell's milestone 1 first, then Compare A-B, then the rest.
 3. oocc 1.5 beside 2.8 (it touches no card until its pin moves).
-4. The font manager in 2.9, with the owner's fonts.
+4. The font manager in 2.9, with the owner's fonts, and tidier output from VER, INFO and STATUS.
 5. The OO-AP path to GW6 after 2.8.
