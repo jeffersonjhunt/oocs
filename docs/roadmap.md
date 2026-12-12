@@ -68,6 +68,12 @@ navigation between pages, and `HELP word` opening its page there; 2.8's text HEL
 COM1. **Mockups of its screens come first**, for the owner to choose from, before anything is built
 (`oodos` `hw/future/help-system.md`, milestones 2 and 3).
 
+**Wrapping in EDIT, soft and hard.** Today's "Word wrap" only breaks lines as you type (hard wrap, line breaks put
+in the file); a file with long lines, NOTICE.TXT say, still reads one line a row. 2.9 gives both: **soft wrap**, long
+lines shown folded at the window's edge without changing the file, and **hard wrap**, today's, named so it is clear.
+In D-Flat's edit box, so the cursor, scrolling, blocks and Compare work with it; Basic keeps it off. Design and
+mockups first, for the owner to choose from.
+
 ## To design, not yet scheduled
 - **OODOS's deferred list** from the 2.0 freeze: environment variables, Exec, callable modules, pipes.
 - OOBASIC's random files writing at each `PUT`; the ten-program memory-pool stress test.
