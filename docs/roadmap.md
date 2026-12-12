@@ -66,6 +66,10 @@ are built to match them, in the shell or in the programs that 2.8 moves them int
 ## To design, not yet scheduled
 - **OODOS's deferred list** from the 2.0 freeze: environment variables, Exec, callable modules, pipes.
 - OOBASIC's random files writing at each `PUT`; the ten-program memory-pool stress test.
+- **OOFS: faster checksums and transaction finish.** A rename spends about 0.16-0.22 s inside OOFS, most of it
+  finishing the transaction and computing CRC32C; speeding them up would make every OOFS write faster. Measure first.
+- **A faster program start.** Starting and ending any program costs about 0.14 s, which every command that 2.8 moved
+  out of the shell pays (DIR, COPY, DELETE, MOVE, MKDIR, HELP). Measure where it goes in the loader first.
 
 ## Housekeeping
 
