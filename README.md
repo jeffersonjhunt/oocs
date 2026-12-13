@@ -2,7 +2,8 @@
 
 OOCS is the umbrella for the One Off computers' core systems: the machines, their operating system, file system,
 math co-processor, compiler and BASIC. Each of those lives in its own repository. This one holds what crosses them:
-the roadmap, plans that touch more than one repo, how the repos pin each other, and how a release goes out.
+how the repos pin each other, the machine kits, how a release goes out, the SDK and the system's artwork. The
+roadmap, the plans and the backlog are on the OOCS board on Gitea, with the long designs in the oocs wiki.
 
 The public pages are at [oneoffendeavors.com](https://oneoffendeavors.com/).
 
@@ -41,14 +42,14 @@ program is [examples/starter](examples/starter/README.md).
 
 ## Where things live
 
-- [docs/roadmap.md](docs/roadmap.md): what's next, in order.
+- The OOCS board on Gitea: what's next, in order, each piece of work an issue in the repo it changes; the oocs
+  wiki holds the long designs and the archive of finished plans.
 - [docs/repos-and-pins.md](docs/repos-and-pins.md): which repo pins which, and how a pin moves.
 - [docs/kits.md](docs/kits.md): what a machine kit is, and the current ones.
 - [docs/releases.md](docs/releases.md): how a release and a site update go out.
 - [docs/licensing.md](docs/licensing.md): licences, ours and third parties', for every repo and product.
 - [docs/oo2-development.md](docs/oo2-development.md): writing programs for the OO-2, with the SDK.
 - [sdk/](sdk/README.md): how the OO-2 SDK is built; [examples/](examples/): programs to start from.
-- [docs/history/](docs/history/): earlier plans, kept as they were.
 - [livery/](livery/): the system's artwork (every product's plate, in every format) and its design guide,
   [livery/DESIGN.md](livery/DESIGN.md). All rights reserved ([livery/NOTICE.md](livery/NOTICE.md)).
 - [TRADEMARKS.md](TRADEMARKS.md): the names and logos are One Off Endeavors, LLC's trademarks, not under any
