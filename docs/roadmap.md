@@ -81,6 +81,8 @@ mockups first, for the owner to choose from.
   finishing the transaction and computing CRC32C; speeding them up would make every OOFS write faster. Measure first.
 - **A faster program start.** Starting and ending any program costs about 0.14 s, which every command that 2.8 moved
   out of the shell pays (DIR, COPY, DELETE, MOVE, MKDIR, HELP). Measure where it goes in the loader first.
+**ZIP faster.** ZIP compresses text at about 6 KB/s (16 s for 100 KB; UNZIP 23 KB/s); its parse loop is still C, and
+the design estimated 15-25 KB/s with it in assembly too. Measure first.
 
 ## Housekeeping
 
