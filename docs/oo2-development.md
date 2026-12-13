@@ -103,7 +103,7 @@ parts it uses.
 | [oo-2](https://github.com/jeffersonjhunt/oo-2) | The machine: its hardware design, `hw/design.md`, the book behind the video and sound cards. |
 | [ooe-6502](https://github.com/jeffersonjhunt/ooe-6502) | The emulator: its README's "Bring-up tools" (the debugger), and the Mac app's README. |
 | [oofs](https://github.com/jeffersonjhunt/oofs) | OOFS, the file system on the card, and its tools. |
-| [oocs](https://github.com/jeffersonjhunt/oocs) | How the parts fit: this guide, the roadmap, and the starter program in `examples/starter`. |
+| [oocs](https://github.com/jeffersonjhunt/oocs) | How the parts fit: this guide and the starter program in `examples/starter`. |
 
 ## 5. Your program's repository
 

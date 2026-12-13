@@ -1,7 +1,8 @@
 # Releases
 
 How an OODOS release, and the site update that follows it, go out. Each step after acceptance waits for the
-owner's word. `oodos`'s `hw/future/release-<v>.md` records are worked examples (2.3.1 and 2.4).
+owner's word. A release's record is its Gitea release's notes, on its tag, and one entry in the repo's
+`CHANGELOG.md`; `oodos`'s releases 2.3.1 and 2.4 are worked examples.
 
 **Nothing is closed before it is accepted** (the owner, 2026-12-11: "we should not be doing a release or closing a
 release before its been accepted. The current pattern just ends up killing a release and causing rework."). The owner
@@ -40,9 +41,10 @@ owner, 2026-12-11.)
 1. A branch `release/<v>` in `oodos`, off `main`.
 2. The version and build: "beta" dropped, `OSVF_DEV` cleared, the next build; the banner, `VER` and `OS_VERSION`
    say it; the books' examples match. After the release, `main` moves on to the next version's beta (step 0).
-3. The record, `hw/future/release-<v>.md`: what's new for a user, the freeze check since the last release (only
-   additions, each with its interface version raised and its book entry), what a user or program of the last release
-   notices.
+3. The record: the release's notes, written for its Gitea release (what's new for a user, the freeze check since the
+   last release: only additions, each with its interface version raised and its book entry; what a user or program of
+   the last release notices), and its entry in `CHANGELOG.md`, on the branch: the version, the date and a line or two
+   of what it brings.
 4. **The full check**, once, in a fresh build folder, with a fresh seed; then the pinned `oobasic`'s tests against
    the candidate.
 5. **The card**, from the candidate that passed, in a fresh build folder: `oodos2-<v>.img`, `.img.gz` and
@@ -55,7 +57,7 @@ owner, 2026-12-11.)
    click doesn't redraw the screen, and each key and cursor move is timed against a limit. Screenshots of each step
    go with the results. Headless suites find causes and guard the everyday gate; the app decides. How to run it (the
    scheme `OODOSCard`, the card named by `TEST_RUNNER_OOE_UI_CARD` with its sha256): `ooe-6502`'s
-   `docs/mac-release.md`, "An OODOS card in the real app".
+   `docs/mac-releasing.md`, "An OODOS card in the real app".
 7. **The owner checks the final card.** It goes to
    `https://assets.oneoffendeavors.com/oo-2/oodos/candidates/<v>/` (with its `.sha256`), never to `latest.json`, so
    no app picks it up on its own; the owner puts it in with Machine ▸ Insert SD Card…. It differs from the accepted
@@ -70,7 +72,7 @@ the owner.
 1. Merge `release/<v>` into `main` (`--no-ff`), and tag the merge `oodos-<v>`, annotated.
 2. Upload to `https://assets.oneoffendeavors.com/oo-2/oodos/<v>/`: the `.img.gz`, the `.img` and the `.sha256`.
 3. Fetch them back over HTTPS and check them against the `.sha256`.
-4. Mark the record released and published, on `main`.
+4. Publish the notes as the Gitea release on the tag `oodos-<v>`, with where the card is and its sums.
 5. Point `latest.json` at the new card (below), last of all, and fetch it back.
 
 ### The latest pointer
@@ -91,7 +93,7 @@ as step 5 of "Release", above.
   ```
 
 - **It is the very last write**, after the card is uploaded and verified; then it is fetched back and checked: it
-  parses, and its sums match the record. It is served with `Cache-Control: max-age=300` (and its path invalidated
+  parses, and its sums match the release's notes. It is served with `Cache-Control: max-age=300` (and its path invalidated
   on the assets site's CDN), so apps see a new one within minutes.
 - Beside it, `oodos-v2-latest.img.gz`, a plain copy for people downloading by hand. Apps don't use it: it can't say
   its own checksum or kit.
