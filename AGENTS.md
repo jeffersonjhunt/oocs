@@ -10,11 +10,25 @@ Rules for any agent working on the One Off Computer System. The repos are listed
   kits) only grow; anything that would break a caller, or remove something, goes to the owner first, with why.
 - **`oocc` is run from here**, as the other core repos are. `ooamp` is changed only when the owner says so.
 
+## Where work is tracked
+
+- **Plans, designs, decisions and the backlog live in Gitea, not in this repository.** Each piece of work is an
+  issue in the repository whose code it changes, on the OOCS project board, with its scope, who it's assigned to,
+  what it waits on (its dependencies) and its milestone. A long design is a page in the oocs wiki, linked from its
+  issue. The owner's decisions are recorded in the issue, quoted, with the date. Finished plans are listed in the
+  wiki's archive index; git history keeps them.
+- **This repository keeps what belongs with the code:** the code and its tests, the README and CHANGELOG, the
+  guides and references, the specs and frozen interfaces, and this file.
+- **A branch names its issue** (`feat/123-short-name`), and its pull request says `Closes #123`. `main` is
+  protected: the owner merges pull requests, as merge commits, and is the only one who pushes to it.
+- New issues use the templates in `.gitea/ISSUE_TEMPLATE/`.
+
 ## Branches, merges and remotes
 
 - Work on a branch, in its own worktree, never on `main` and never in another session's checkout.
-- **Merge only on the owner's word**, as `git merge --no-ff -F <message file>` from a clean, detached worktree of
-  the target, after checking that the branch and `main` are at the commits you verified.
+- **Merge only on the owner's word:** open a pull request for the branch, with what changed and its check's result;
+  the owner merges it, as a merge commit. `main` is protected in every repo: only the owner pushes or merges.
+- Agents push as their own Gitea accounts (`claude-coord`, `claude-builder`), never with the owner's key.
 - Never force-push, rebase, amend or stash. Never delete a branch or a repo, and never move a tag.
 - `git add` named paths only. Commit messages say why; write them to a file and commit with `-F`.
 - **Gitea is `origin`.** GitHub is a mirror, synced daily by a job: never push to it.
@@ -70,5 +84,5 @@ The coordinating session plans, briefs builders, verifies them and brings the re
   owner something is ready.
 - **Report plainly** to the owner: what changed, how it was tested, what a user would notice, and a recommendation,
   with the question for approval last.
-- Keep each repo's state current in the coordinator's notes: what is merged, what is running, what waits on the
-  owner.
+- Keep the board current: each issue's column, assignee and dependencies, and on the issue what is merged, what is
+  running and what waits on the owner. A builder is briefed with its issue's number and reports on the issue.
