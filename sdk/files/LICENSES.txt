@@ -14,7 +14,9 @@ and logos are no part's licence: TRADEMARKS.md says whose they are.
                cc65_LICENSE; cc65-Dunning_NOTICE for John R. Dunning's original compiler), and its C library,
                OOCLib, from PDCLib (CC0: PDCLib_LICENSE). A program you build links oocc's libraries, on these
                terms.
-  oodos/       include/os.h, asminc/os.inc, lib/os.lib and share/oo2/tools/mkcard.py: MIT (LICENSE).
+  oodos/       include/os.h, asminc/os.inc, lib/os.lib, and share/oo2/tools/mkcard.py and oo2font.py: MIT
+               (LICENSE). A font oo2font.py (bin/oo2-font) converts is not oodos's or the SDK's: it keeps its own
+               licence, and the PSF2 made from it is under that licence too.
   oofs/        bin/mkfs.oofs, oofs and fsck.oofs: MIT (LICENSE).
   ooe-6502/    bin/ooe-emulator: MIT (LICENSE). Its CPU core is derived from gianlucag/mos6502 (MIT:
                mos6502_LICENSE); it carries lieff/minimp3 (CC0: minimp3_LICENSE), and the OO-AP's arithmetic,
@@ -26,4 +28,4 @@ and logos are no part's licence: TRADEMARKS.md says whose they are.
   card/        share/oo2/card/: the released OODOS card. OODOS is MIT (oodos/LICENSE); its kernel carries the same
                font (FONT-README.md). OOBASIC, on the card, is derived from Microsoft's GW-BASIC (MIT):
                OOBASIC-LICENSE.TXT and OOBASIC-LICENSE-FONT.TXT are the card's own copies.
-  sdk/         bin/oo2-run, oo2-mkcard and oo2-test, and the README: MIT (LICENSE).
+  sdk/         bin/oo2-run, oo2-mkcard, oo2-test and oo2-font, and the README: MIT (LICENSE).

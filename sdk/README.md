@@ -15,12 +15,12 @@ the assets site's `latest.json` is read only to say whether a newer card is out.
 |---|---|
 | `bin/cc65`, `ca65`, `ld65`, `cl65`, `ar65`, `od65`; `include/`, `asminc/`, `lib/`, `cfg/` | oocc: `make bin`, `make lib` |
 | `include/os.h`, `asminc/os.inc`, `lib/os.lib` | oodos: `oodos2/include`, and `oodos2/lib`'s `make oslib` by that oocc |
-| `share/oo2/tools/mkcard.py` | oodos: `tools/mkcard.py` |
+| `share/oo2/tools/mkcard.py`, `oo2font.py` | oodos: `tools/mkcard.py`, `tools/oo2font.py` |
 | `bin/mkfs.oofs`, `oofs`, `fsck.oofs` | oofs: its `build/rel` tools |
 | `bin/ooe-emulator` | ooe-6502: `apps/emu`'s `emulator`, a Release build |
 | `share/oo2/kit/oo2/0.12/` | ooe-6502: the kit's folder as committed |
 | `share/oo2/card/` | the assets site: the pinned card, unzipped, and its sha256 |
-| `bin/oo2-mkcard`, `oo2-run`, `oo2-test`, `README.txt` | here: [`files/`](files/) |
+| `bin/oo2-mkcard`, `oo2-run`, `oo2-test`, `oo2-font`, `README.txt` | here: [`files/`](files/) |
 | `LICENSES/` | each part's licence and notices ([`files/LICENSES.txt`](files/LICENSES.txt) lists them) |
 | `VERSION.txt` | the pins, with each commit's date and subject |
 
@@ -39,7 +39,7 @@ ROM and the emulator's video card, and `LICENSES/ooe-6502/TRADEMARKS.md` says it
 
 Both stage the sources (`stage.sh`) from the repositories beside this checkout (`REPOS`, or `OOCC_REPO` and the
 rest; a missing one is cloned from GitHub), then run `make-sdk.sh` on the platform. The archives go to `build/sdk`
-unless `--out` says otherwise. `make-sdk.sh` ends by building a C program and making a card with the SDK it made.
+unless `--out` says otherwise. `make-sdk.sh` ends by building a C program, making a font and putting both on a card with the SDK it made.
 
 ## A new version
 

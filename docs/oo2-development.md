@@ -5,7 +5,7 @@ put on a card, run in the emulator and tested automatically. You write in C. Ass
 need the speed.
 
 Everything comes in one download, the **OO-2 SDK**: the C compiler, OODOS's headers and libraries, the file system's
-tools, the emulator with the machine's kit, the released OODOS card, and three small tools that tie them together.
+tools, the emulator with the machine's kit, the released OODOS card, and four small tools that tie them together.
 You don't install a compiler, and you don't build anything from source.
 
 ## 1. What you need
@@ -14,7 +14,7 @@ You don't install a compiler, and you don't build anything from source.
   newer);
   or **macOS** 11 or later, on Apple silicon or Intel.
 - **make**, a **shell**, **tar** and **curl**.
-- **python3**, the one your system already has (3.9 or later). Two of the SDK's tools are Python scripts that use
+- **python3**, the one your system already has (3.9 or later). Three of the SDK's tools are Python scripts that use
   only its standard library. Nothing is installed with pip.
 
 On Debian or Ubuntu:
@@ -61,6 +61,7 @@ from. In short:
 | `bin/oo2-mkcard` | puts your programs on a copy of the OODOS card |
 | `bin/oo2-run` | boots a card in the command-line emulator |
 | `bin/oo2-test` | runs a card headless, typing keys and waiting for text, for tests |
+| `bin/oo2-font` | makes an OO-2 font, a PSF2 file, from a BDF, PCF, OTB or PSF font |
 | `bin/ooe-emulator` | the emulator itself |
 | `bin/mkfs.oofs`, `oofs`, `fsck.oofs` | the tools of OOFS, OODOS's file system |
 | `share/oo2/kit/`, `share/oo2/card/` | the OO-2's ROM and machine file, and the released OODOS card |
@@ -182,6 +183,62 @@ $OO2SDK/bin/oo2-mkcard --command PROG=build/PROG.816 build/prog.img
 The User's Guide's [chapter 4](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-users-guide/04-making-a-card.md)
 explains the card, and [chapter 2](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-users-guide/02-volumes-and-programs.md)
 volumes, programs and Startup. To use a real OO-2, write the image to an SD card with any raw writer.
+
+### A font of your own
+
+From OODOS 2.9 the OO-2 has fonts beyond the console's: each a PSF2 file of code page 437's 256 characters, in its
+family's folder in `SYSTEM:/System/Fonts`, which programs open and `FONT` makes the console's (the Programmer's
+Guide's [chapter 10](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/10-fonts.md)).
+`oo2-font` makes one from a bitmap font, a BDF, PCF, OTB or PSF file. The cell must be 8 pixels wide at most and 16
+high at most for OODOS to load it, and 8 wide to be the console's.
+
+```
+$OO2SDK/bin/oo2-font --preview myfont.png myfont-8x16.bdf build/MYFONT.PSF
+```
+
+It says what it did: the family, the cell, and any of code page 437's characters the font lacks (their glyphs are
+left blank; `--fill-boxes` draws the box-drawing and block characters a font lacks, and `--strict` refuses one that
+lacks any). `--preview` writes a PNG of the 256 glyphs, to look at before putting the font on a card.
+`oo2-font --help` lists the rest.
+
+Then put the font and its licence on a card, and install it with the shell's `FONT -I` (the User's Guide's
+[chapter 3](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-users-guide/03-commands.md#sh-font)):
+
+```
+$OO2SDK/bin/oo2-mkcard --put MYFONT.PSF=build/MYFONT.PSF --put MYFONT.TXT=myfont-LICENSE build/font.img
+```
+
+```
+SYSTEM:/> FONT -I MYFONT.PSF My Font MYFONT.TXT
+SYSTEM:/> FONT My Font
+```
+
+`FONT -I` checks the file as OODOS checks a font it loads, copies it into `SYSTEM:/System/Fonts/My Font/` named for
+its cell (`8x16.PSF`), and the licence's file beside it; a family already there needs no licence again. `FONT` lists
+the families, and `FONT My Font` makes it the console's until the machine restarts (put the line in `Startup`, or
+`--run "FONT My Font"`, to keep it). A card on which you have run `FONT -I` keeps the font, since the card is
+written through.
+
+Or install it as the card is made, by putting the files where `FONT -I` would, with an `ABOUT.TXT` whose
+`Licence:` line is what `FONT`'s list shows (`FONT -I` leaves that column empty; it checks the font, which this
+doesn't):
+
+```
+$OO2SDK/bin/oo2-mkcard --put "System/Fonts/My Font/8x16.PSF=build/MYFONT.PSF" \
+    --put "System/Fonts/My Font/LICENSE.TXT=myfont-LICENSE" \
+    --text "System/Fonts/My Font/ABOUT.TXT=myfont-about.txt" --run "FONT My Font" build/font.img
+```
+
+The file's name must be its cell, as `oo2-font` reported it.
+
+**A converted font keeps its own licence.** `oo2-font` is MIT, as the rest of the SDK's tools are, but the font it
+makes is the original font's work, under the original's licence: carry that licence with it, and check that it
+lets you share the font before you share a card with it. A font under the SIL Open Font License with a Reserved Font
+Name keeps that name for the original: a converted one needs a name of its own, as OODOS's OO Term, from Terminus,
+has.
+
+`FONT -I` needs OODOS 2.9 or later. `VERSION.txt` says which OODOS the SDK's card is; on an earlier one, give
+`oo2-mkcard --base` a card of OODOS 2.9 or later.
 
 ## 8. Running it
 

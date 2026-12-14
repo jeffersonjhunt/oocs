@@ -1,0 +1,12 @@
+#!/bin/sh
+# oo2-font: a bitmap font (BDF, PCF, OTB or PSF) as an OO-2 font, a PSF2 file of code page 437's 256 glyphs, for
+# OODOS 2.9's FONT -I to install.
+#
+#   oo2-font [options] INPUT [OUTPUT]          (oo2-font --help lists the options)
+#
+# It runs oodos's font tool, share/oo2/tools/oo2font.py, by the python3 on PATH (3.9 or later, its standard library
+# only). A converted font isn't the SDK's: it keeps its own licence, to be carried beside it (FONT -I's licence-file).
+set -eu
+sdk=$(cd "$(dirname "$0")/.." && pwd)
+command -v python3 > /dev/null || { echo "oo2-font: needs python3 (3.9 or later)" >&2; exit 1; }
+exec python3 -I "$sdk/share/oo2/tools/oo2font.py" "$@"

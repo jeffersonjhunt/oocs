@@ -24,9 +24,11 @@ What is here
   bin/oo2-run       boot a card in the emulator: `oo2-run CARD.img`
   bin/oo2-mkcard    make a card with your programs on it: `oo2-mkcard --command PROG=PROG.816 card.img`
   bin/oo2-test      run a card headless, by a script of keys to type and text to wait for: `oo2-test CARD.img SCRIPT`
+  bin/oo2-font      make an OO-2 font (PSF2) from a BDF, PCF, OTB or PSF font, for OODOS 2.9's FONT -I to install:
+                    `oo2-font myfont.bdf MYFONT.PSF`
   share/oo2/kit/    the OO-2's machine file and ROM (the kit the emulator runs)
   share/oo2/card/   the released OODOS card, and its sha256
-  share/oo2/tools/  oodos's card maker (mkcard.py), which oo2-mkcard uses
+  share/oo2/tools/  oodos's card maker (mkcard.py) and font tool (oo2font.py), which oo2-mkcard and oo2-font use
   LICENSES/         each part's licence and notices
 
 Using it
@@ -35,7 +37,7 @@ Using it
 Unpack it anywhere. The tools find their headers, libraries and configs beside their own bin/ folder, so nothing
 needs installing or setting: put bin/ on PATH, or name the folder in your Makefile (OO2SDK=...; $(OO2SDK)/bin/cl65).
 
-oo2-mkcard and oo2-test are Python 3 scripts: the python3 your system has (3.9 or later) is enough. Nothing else is
+oo2-mkcard, oo2-test and oo2-font are Python 3 scripts: the python3 your system has (3.9 or later) is enough. Nothing else is
 needed but make and a shell.
 
     export OO2SDK=$PWD/oo2-sdk-<version>-<platform>
@@ -51,4 +53,5 @@ Licences
 
 Each part keeps its own licence: LICENSES/README.txt lists them. The OO-2's ROM and the OODOS card carry the IBM VGA
 8x16 font from VileR's Ultimate Oldschool PC Font Pack, under CC BY-SA 4.0. The card carries OOBASIC, derived from
-Microsoft's GW-BASIC (MIT).
+Microsoft's GW-BASIC (MIT). A font oo2-font converts isn't the SDK's: it keeps its own licence, which goes on the
+card beside it.
