@@ -310,6 +310,19 @@ In the [OODOS 2.x Programmer's Guide](https://github.com/jeffersonjhunt/oodos/bl
 | Beeps, effects, music, streams, SID tunes and MODs | [chapter 9, sound](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/09-sound.md) |
 | The `.816` program format | [chapter 6](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/06-the-816-format.md) |
 
+**A call with a `which` field sets only what it names.** `VID_DISPLAY`, `VID_LAYER`, `IN_CONFIG` and `FS_SETINFO`
+take a block whose `which` field names the fields to set (`VDW_`, `VLW_`, `ICW_`, `FSW_`). A field filled in but not
+named is ignored, and the call still returns 0, so nothing says it was missed. To give the sprites their images, name
+the image surface as well as turning them on:
+
+```c
+struct vid_display vd = {0};
+vd.which = VDW_SPRITES | VDW_SPRIMG;    /* with VDW_SPRITES alone, sprimg is ignored: sprites with no images */
+vd.flags = VDF_SPRITES;
+vd.sprimg = images;                     /* a surface of yours, from vid_alloc */
+vid_display(&vd);
+```
+
 oodos's own test programs, in [test/oo2/progs](https://github.com/jeffersonjhunt/oodos/tree/main/test/oo2/progs),
 are working examples of each group: `vidt.c` for video, `sndt.c` for sound, `devt.c` for input and timers,
 `fstest.c` for files.
