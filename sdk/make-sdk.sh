@@ -1,7 +1,8 @@
 #!/bin/sh
 # make-sdk.sh: build one OO-2 SDK archive from a staged folder (sdk/stage.sh), on the machine it is for: Linux (in
 # build-linux.sh's container) or macOS (build-macos.sh, universal binaries). Needs a C and C++ compiler, make, CMake
-# 3.19 or later, and python3 (for oodos's card maker, run once here to check it).
+# 3.19 or later, and python3 (for oodos's card maker and font tool, run once
+# here to check them).
 #
 #   sh make-sdk.sh STAGE PLATFORM OUT [--without-emulator]
 #
@@ -106,7 +107,8 @@ card=$(cd "$stage/card" && ls *.img)
 cp "$stage/card/$card" "$sdk/share/oo2/card/$card"
 (cd "$sdk/share/oo2/card" && echo "$CARD_IMG_SHA256  $card" > "$card.sha256")
 cp "$src/oodos/tools/mkcard.py" "$sdk/share/oo2/tools/mkcard.py"
-for f in oo2-mkcard oo2-run oo2-test; do
+cp "$src/oodos/tools/oo2font.py" "$sdk/share/oo2/tools/oo2font.py"
+for f in oo2-mkcard oo2-run oo2-test oo2-font; do
     cp "$here/files/bin/$f" "$sdk/bin/$f"
     chmod 755 "$sdk/bin/$f"
 done
@@ -156,16 +158,18 @@ done
 rm -f "$tmp"
 cp "$here/files/LICENSES.txt" "$L/README.txt"
 
-echo "== a check: a C program built, and a card made, by the SDK itself"
+echo "== a check: a C program built, a font made, and a card with both, by the SDK itself"
 cat > "$work/hello.c" << 'EOF'
 #include <stdio.h>
 #include <os.h>
 int main(void) { struct os_version v; v.len = sizeof v; printf("hello %u\n", os_version(&v)); return 0; }
 EOF
 "$sdk/bin/cl65" -t oodos -O -o "$work/HELLO.816" "$work/hello.c" os.lib
-python3 -I "$sdk/bin/oo2-mkcard" --command "HELLO=$work/HELLO.816" "$work/hello.img"
+"$sdk/bin/oo2-font" --quiet "$src/oodos/oodos2/fonts/fixed/8x13.bdf" "$work/FIXED.PSF"
+python3 -I "$sdk/bin/oo2-mkcard" --command "HELLO=$work/HELLO.816" --put "FIXED.PSF=$work/FIXED.PSF" "$work/hello.img"
 python3 -I "$sdk/bin/oo2-mkcard" --base "$work/hello.img" --get "SYSTEM.OOF=$work/hello.oof"
 "$sdk/bin/oofs" "$work/hello.oof" ls System/Commands | grep -q HELLO
+"$sdk/bin/oofs" "$work/hello.oof" ls / | grep -q FIXED.PSF
 
 echo "== the archive"
 find "$sdk" -exec chmod u+w,go-w {} +
