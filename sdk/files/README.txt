@@ -52,6 +52,7 @@ Licences
 --------
 
 Each part keeps its own licence: LICENSES/README.txt lists them. The OO-2's ROM and the OODOS card carry the IBM VGA
-8x16 font from VileR's Ultimate Oldschool PC Font Pack, under CC BY-SA 4.0. The card carries OOBASIC, derived from
+8x16 font from VileR's Ultimate Oldschool PC Font Pack, under CC BY-SA 4.0. The card's other fonts each keep their
+own licence, beside them on the card and in LICENSES/card/fonts/. The card carries OOBASIC, derived from
 Microsoft's GW-BASIC (MIT). A font oo2-font converts isn't the SDK's: it keeps its own licence, which goes on the
 card beside it.

@@ -27,5 +27,7 @@ and logos are no part's licence: TRADEMARKS.md says whose they are.
                CC BY-SA 4.0 (LICENSE-CC-BY-SA-4.0.txt), and the logo (above).
   card/        share/oo2/card/: the released OODOS card. OODOS is MIT (oodos/LICENSE); its kernel carries the same
                font (FONT-README.md). OOBASIC, on the card, is derived from Microsoft's GW-BASIC (MIT):
-               OOBASIC-LICENSE.TXT and OOBASIC-LICENSE-FONT.TXT are the card's own copies.
+               OOBASIC-LICENSE.TXT is the card's own copy. The card's fonts, in its /System/Fonts, each keep their
+               own licence: fonts/ has each family's folder as the card carries it, its licence and ABOUT.TXT (which
+               says where the font is from and on what terms).
   sdk/         bin/oo2-run, oo2-mkcard, oo2-test and oo2-font, and the README: MIT (LICENSE).

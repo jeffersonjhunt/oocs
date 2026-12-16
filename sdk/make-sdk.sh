@@ -149,12 +149,22 @@ if [ -f "$src/ooe-6502/TRADEMARKS.md" ]; then cp "$src/ooe-6502/TRADEMARKS.md" "
 else cp "$src/ooe-6502/LOGO-NOTICE.md" "$L/ooe-6502/LOGO-NOTICE.md"; fi
 cp "$src/ooe-6502/$KIT/LICENSE-CC-BY-SA-4.0.txt" "$L/kit/LICENSE-CC-BY-SA-4.0.txt"
 cp "$src/oodos/oo2/font/README.md" "$L/card/FONT-README.md"
-# The card's own licence files, as it carries them (OOBASIC's, and its font's)
+# The card's own licence files, as it carries them: OOBASIC's (and, on a card before OODOS 2.9, its font's), and
+# from 2.9 each font family's in /System/Fonts, its licence and ABOUT.TXT (every file there but the fonts themselves)
 tmp=$work/sysoof
 python3 -I "$sdk/bin/oo2-mkcard" --get "SYSTEM.OOF=$tmp"
-for f in LICENSE.TXT LICENSE-FONT.TXT; do
-    "$sdk/bin/oofs" "$tmp" cp ":System/Commands/$f" "$L/card/OOBASIC-$f"
-done
+"$sdk/bin/oofs" "$tmp" cp ":System/Commands/LICENSE.TXT" "$L/card/OOBASIC-LICENSE.TXT"
+if "$sdk/bin/oofs" "$tmp" ls System/Commands | grep -qx LICENSE-FONT.TXT; then
+    "$sdk/bin/oofs" "$tmp" cp ":System/Commands/LICENSE-FONT.TXT" "$L/card/OOBASIC-LICENSE-FONT.TXT"
+fi
+if "$sdk/bin/oofs" "$tmp" ls System | grep -qx Fonts/; then
+    "$sdk/bin/oofs" "$tmp" ls System/Fonts | sed -n 's|/$||p' | while IFS= read -r fam; do
+        mkdir -p "$L/card/fonts/$fam" || exit 1
+        "$sdk/bin/oofs" "$tmp" ls "System/Fonts/$fam" | grep -v -e '/$' -e '\.PSF$' | while IFS= read -r f; do
+            "$sdk/bin/oofs" "$tmp" cp ":System/Fonts/$fam/$f" "$L/card/fonts/$fam/$f" || exit 1
+        done || exit 1
+    done
+fi
 rm -f "$tmp"
 cp "$here/files/LICENSES.txt" "$L/README.txt"
 
