@@ -15,7 +15,7 @@ The public pages are at [oneoffendeavors.com](https://oneoffendeavors.com/).
 |---|---|---|
 | `oo-1` | The OO-1: a W65C02S backplane computer, its cards and its ROM BIOS | 1.0, frozen: fixes only. [Page](https://oneoffendeavors.com/projects/oo-1/) |
 | `oo-2` | The OO-2: the successor, a W65C816S backplane computer (16 MB, 10.23 MHz), its design and ROM BIOS | Being designed; BIOS 0.12, kit `oo2/0.12`. [Page](https://oneoffendeavors.com/projects/oo-2/) |
-| `oodos` | OODOS: 1.x (CP/M 3 style, for the OO-1) and 2.x (preemptive, for the OO-2) | 1.0.1 frozen; **2.4 current** |
+| `oodos` | OODOS: 1.x (CP/M 3 style, for the OO-1) and 2.x (preemptive, for the OO-2) | 1.0.1 frozen; **2.9 current** |
 | `oofs` | OOFS: OODOS 2.x's crash-safe file system, as a C library and host tools | Format 1, frozen for OODOS 2.0 |
 | `ooap` | The OO-AP: a math co-processor card, its model and data | 0.2 |
 
@@ -23,8 +23,8 @@ The public pages are at [oneoffendeavors.com](https://oneoffendeavors.com/).
 
 | Repo | What it is | State |
 |---|---|---|
-| `oocc` | The One Off C Compiler: native 65816 C, from cc65 | 1.0.0 |
-| `oobasic` | OOBASIC: GW-BASIC for the OO-2, in 65816 assembly (derived from Microsoft's MIT-licensed GW-BASIC) | Ships on OODOS 2.4's card |
+| `oocc` | The One Off C Compiler: native 65816 C, from cc65 | 1.5.0 |
+| `oobasic` | OOBASIC: GW-BASIC for the OO-2, in 65816 assembly (derived from Microsoft's MIT-licensed GW-BASIC) | Ships on OODOS 2.9's card |
 
 **Supporting**
 
