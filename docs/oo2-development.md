@@ -37,7 +37,7 @@ There is one archive for each platform: `linux-x86_64`, `linux-arm64` and `macos
 beside it. Download both, check the sum, and unpack the archive wherever you like:
 
 ```
-V=0.1.0
+V=0.2.0
 P=linux-x86_64                       # or linux-arm64, or macos-universal
 U=https://assets.oneoffendeavors.com/oo-2/sdk/$V
 curl -fLO $U/oo2-sdk-$V-$P.tar.gz
@@ -50,6 +50,13 @@ export OO2SDK=$PWD/oo2-sdk-$V-$P
 Put the `export` line in your shell's profile, or give `OO2SDK=...` to make each time. Download with curl, as
 above. A Mac marks a file a browser downloads, and then won't run the SDK's tools; if that happens, clear the mark
 with `xattr -dr com.apple.quarantine $OO2SDK`.
+
+**What's new in 0.2.0.** Its card is OODOS 2.9, the first with fonts beyond the console's: `oo2-font` makes one
+and `FONT -I` installs it, both on the SDK's own card (section 7). Its compiler is oocc 1.5: the memory models are
+named MEDIUM and LARGE (`--model`, which replaces `--data-model`; `-t oodos` is LARGE, as before), `__far` points
+into any bank from a MEDIUM program, structs pass and return by value at any size, and MEDIUM's libraries are
+`oocc-medium.lib` and `oo2-medium.lib` (they were `oocc.lib` and `oo2.lib`). An OODOS program built with
+`cl65 -t oodos` needs no change. And section 9 says how long to wait after a screen change before `pixel` checks it.
 
 `$OO2SDK/README.txt` lists what is inside, and `$OO2SDK/VERSION.txt` says which commit of each part it was built
 from. In short:
@@ -89,7 +96,7 @@ $OO2SDK/bin/oo2-run hello.img
 The machine boots OODOS, and the shell shows `SYSTEM:/>`. Type `HELLO` and Return. Press Ctrl-] and then `q`
 Return to leave the emulator.
 
-`-t oodos` is the whole recipe: the large data model, OODOS's start-up code and C library, and a `.816` file, the
+`-t oodos` is the whole recipe: oocc's LARGE memory model, OODOS's start-up code and C library, and a `.816` file, the
 program format OODOS loads.
 
 ## 4. What to read, and why
@@ -158,7 +165,7 @@ $OO2SDK/bin/cl65 -t oodos -O -m build/PROG.map -Ln build/PROG.lbl -o build/PROG.
 
 **Assembly.** Put a `.s` file among the sources: `cl65 -t oodos` assembles it with ca65 and links it with the C.
 Follow oocc's calling convention ([spec/abi-65816.md](https://github.com/jeffersonjhunt/oocc/blob/main/spec/abi-65816.md)),
-and assemble for the large model (`-t oodos` does). `asminc/os.inc` names OODOS's calls for ca65. A whole program in
+and assemble for the LARGE model (`-t oodos` does). `asminc/os.inc` names OODOS's calls for ca65. A whole program in
 assembly is linked by ld65 with a config of its own, as oocc's doc/oodos.md shows.
 
 ## 7. Making a card
@@ -237,8 +244,8 @@ lets you share the font before you share a card with it. A font under the SIL Op
 Name keeps that name for the original: a converted one needs a name of its own, as OODOS's OO Term, from Terminus,
 has.
 
-`FONT -I` needs OODOS 2.9 or later. `VERSION.txt` says which OODOS the SDK's card is; on an earlier one, give
-`oo2-mkcard --base` a card of OODOS 2.9 or later.
+`FONT -I` needs OODOS 2.9 or later: the card of SDK 0.2.0 and later is. `VERSION.txt` says which OODOS the SDK's
+card is; with an earlier SDK, give `oo2-mkcard --base` a card of OODOS 2.9 or later.
 
 ## 8. Running it
 
@@ -286,7 +293,7 @@ screen-shows starter: ended at 164,116 after 1 beep
 |---|---|
 | `wait TEXT` | runs until COM1 prints `TEXT` (the console's output, which the screen shows too) |
 | `fail TEXT` | fails the test if COM1 ever prints `TEXT` |
-| `sleep MS` | runs `MS` milliseconds of the machine's time |
+| `sleep MS` | runs `MS` milliseconds of the machine's time (not your computer's) |
 | `key SPEC...` | presses and releases USB keys: `right`, `esc`, `enter`, `x`, `A`, `ctrl+c`, `$29` (a HID usage) |
 | `usb TEXT` | types `TEXT` on the USB keyboard |
 | `type TEXT` | types `TEXT` on COM1, as a terminal would |
@@ -294,8 +301,8 @@ screen-shows starter: ended at 164,116 after 1 beep
 | `screen-has ROW COL TEXT` | the text screen shows `TEXT` at that row and column (from 0: 30 rows of 80) |
 | `screen-shows TEXT` | the text screen shows `TEXT` somewhere |
 | `cell ROW COL HEX` | that cell's attribute (`AA`), or its character and attribute (`CCAA`) |
-| `pixel X Y RGB` | the screen's pixel at `X`, `Y` (640 by 480) is that colour, as the palette writes it (`$0RGB`) |
-| `screen FILE` | saves the screen as a picture (PPM), to look at |
+| `pixel X Y RGB` | the screen's pixel at `X`, `Y` (640 by 480) is that colour, as the palette writes it (`$0RGB`), in the last finished frame |
+| `screen FILE` | saves the screen, the last finished frame, as a picture (PPM), to look at |
 
 In `TEXT`, `\r` is Return, `\e` Esc and `\xHH` any byte. The full list is at the top of `$OO2SDK/bin/oo2-test`.
 
@@ -313,7 +320,15 @@ characters and, unless another program has taken them, the USB keyboard's: `type
 console, so `usb PROG\r` or `type PROG\r` starts a program.
 
 **The screen.** The text checks read whichever layer is in text mode: the console's, or a program's own text layer.
-`pixel` reads the picture itself, sprites and bitmaps included. Sound can't be checked by a test: have the program
+`pixel` reads the picture itself, sprites and bitmaps included.
+
+**Wait for the frame.** `pixel` and `screen` read the video card's last finished frame. A change to a layer, the
+palette or a surface shows only in a frame begun after the next vertical blank, so a check made straight after a
+change can see the screen as it was before it. After anything that changes the screen, run the machine about 100 ms
+(`sleep 100`, as the starter's test does) before a `pixel` or `screen` step. `sleep` counts the machine's
+milliseconds, so it waits as long however fast your computer runs the test.
+
+Sound can't be checked by a test: have the program
 count what it played and print it, as the starter does with its beeps.
 
 **Make your program easy to test:** print a line when it is ready and one with its result when it ends, and keep
