@@ -2,6 +2,22 @@
 
 Rules for any agent working on the One Off Computer System. The repos are listed in [README.md](README.md).
 
+## How work is run
+
+The OOCS repositories follow the **sdlc skill** (code-monkeys, 1.4.1 or later) and its coordination pattern: the work
+is tracked in Gitea, agents work under their own accounts, `main` is protected and the owner merges pull requests, and
+nothing a user sees is released until the owner has used it and accepted it. These settings switch it on:
+
+<!-- sdlc:begin -->
+tracker: gitea
+release.model: train
+roles.coordinator: claude-coord
+roles.builder: claude-builder
+<!-- sdlc:end -->
+
+The skill's `references/coordination.md` has the general rules (issues and the board, branches and pull requests,
+agent accounts, briefing and verifying builders, acceptance first, pins). What follows is only what is OOCS's own.
+
 ## Whose rules
 
 - **Each repo's own AGENTS.md wins for its code**: its build, its tests, its interfaces and what is frozen. Read it
@@ -12,45 +28,36 @@ Rules for any agent working on the One Off Computer System. The repos are listed
 
 ## Where work is tracked
 
-- **Plans, designs, decisions and the backlog live in Gitea, not in this repository.** Each piece of work is an
-  issue in the repository whose code it changes, on the OOCS project board, with its scope, who it's assigned to,
-  what it waits on (its dependencies) and its milestone. A long design is a page in the oocs wiki, linked from its
-  issue. The owner's decisions are recorded in the issue, quoted, with the date. Finished plans are listed in the
-  wiki's archive index; git history keeps them.
-- **This repository keeps what belongs with the code:** the code and its tests, the README and CHANGELOG, the
-  guides and references, the specs and frozen interfaces, and this file.
-- **A branch names its issue** (`feat/123-short-name`), and its pull request says `Closes #123`. `main` is
-  protected: the owner merges pull requests, as merge commits, and is the only one who pushes to it.
+- **The OOCS project board** in Gitea holds every repo's issues. Long designs are pages in the **oocs wiki**, linked
+  from their issues; finished plans are listed in the wiki's archive index, and git history keeps them.
 - New issues use the templates in `.gitea/ISSUE_TEMPLATE/`.
+- **This repository keeps what belongs with the code:** the code and its tests, the README and CHANGELOG, the
+  guides and references, the specs and frozen interfaces, and this file. No plan files.
 
-## Branches, merges and remotes
+## Remotes and pins
 
-- Work on a branch, in its own worktree, never on `main` and never in another session's checkout.
-- **Merge only on the owner's word:** open a pull request for the branch, with what changed and its check's result;
-  the owner merges it, as a merge commit. `main` is protected in every repo: only the owner pushes or merges.
-- Agents push as their own Gitea accounts (`claude-coord`, `claude-builder`), never with the owner's key.
-- Never force-push, rebase, amend or stash. Never delete a branch or a repo, and never move a tag.
-- `git add` named paths only. Commit messages say why; write them to a file and commit with `-F`.
 - **Gitea is `origin`.** GitHub is a mirror, synced daily by a job: never push to it.
-- A pin into another repo points at a commit on that repo's `main`: merge the pinned branch first, by a merge
-  commit, then the pin ([docs/repos-and-pins.md](docs/repos-and-pins.md)).
+- A pin into another repo points at a commit on that repo's `main`: merge the pinned branch first, then the pin
+  ([docs/repos-and-pins.md](docs/repos-and-pins.md)).
+- **Shared code runs its dependants' suites.** An oodos change to D-Flat, its port or the shell also runs oobasic's
+  `make test-oo2` at that oodos commit; an oobasic change to what it does on OODOS also runs against current oodos
+  `main`, not only its pin.
 
 ## Testing, in proportion
 
 - While building, run only the suites the change touches.
-- **One gate per branch**, at its end (most repos: `tools/check.sh changed`). The full check runs for a release, once.
+- **One gate per branch**, at its end (most repos: `tools/check.sh changed`), run through this repo's
+  `tools/gate.sh`, which holds the machine's gate lock: one gate at a time. The full check runs for a release, once.
 - No mutation tests, must-fail cases, or pinned sizes, counts or times by default. A measurement is reported, not
   pinned.
 - Never loosen a test to make it pass. If one fails, find out whether `main` fails it too, and say so.
-- Judge a run by its own log (its result line and exit status), not by a wrapper's exit code. Run gates one at a
-  time on a machine.
 - A content change (words, a card's name) is a small job: the tests it maps to, nothing more.
 
 ## Releases and deploys
 
-- The order is in [docs/releases.md](docs/releases.md): the owner uses and accepts it first, then prepare on a
-  release branch, then merge, tag and publish on
-  the owner's word.
+- The order is in [docs/releases.md](docs/releases.md). Its step 0 is the acceptance build: a card from `main` with
+  its own beta build number, run first in the Mac app, then used and accepted by the owner. Then prepare on a release
+  branch, then merge, tag and publish on the owner's word.
 - **Release binaries go to the assets site** (`assets.oneoffendeavors.com`), with a `.sha256` beside each, and are
   fetched back and checked. Never to a repo's releases.
 - The website goes to staging first. **Production only on the owner's word**, from the coordinating session. Branches
@@ -73,16 +80,3 @@ Rules for any agent working on the One Off Computer System. The repos are listed
 - Protected test material is never opened, listed, printed or named; tests use it only where their repo says.
 - Nothing private goes in any repo here: no host names, home paths, personal details or credentials. Several are
   mirrored publicly on GitHub (oo-1, oo-2, oodos, oofs, ooe-6502 and oocs), and any of the others may be later.
-
-## Coordinating builders
-
-The coordinating session plans, briefs builders, verifies them and brings the result to the owner.
-
-- **A brief stands alone:** the goal, what is already known or ruled out, the branch and worktree, the rules that
-  apply, what not to touch, and what to report.
-- **Verify, don't relay.** Read the diff, the test logs and any artefact's checksums yourself before telling the
-  owner something is ready.
-- **Report plainly** to the owner: what changed, how it was tested, what a user would notice, and a recommendation,
-  with the question for approval last.
-- Keep the board current: each issue's column, assignee and dependencies, and on the issue what is merged, what is
-  running and what waits on the owner. A builder is briefed with its issue's number and reports on the issue.
