@@ -20,7 +20,7 @@ that kit's BIOS.
 | Kit | Machine | BIOS | Used by |
 |---|---|---|---|
 | `oo1/1.0` | OO-1 | 1.0 | Frozen. The site's OO-1 emulator and the Mac app |
-| `oo2/0.12` | OO-2 | 0.12 | The site's OO-2 emulator; OODOS 2.3 to 2.4 are tested on it |
+| `oo2/0.12` | OO-2 | 0.12 | The site's OO-2 emulator; OODOS 2.3 to 2.9 are tested on it |
 
 Older OO-2 kits (0.1 to 0.11) stay in `ooe-6502`, frozen. The next, 0.13, is planned for the OO-AP card (APO2).
 
