@@ -9,13 +9,25 @@ release before its been accepted. The current pattern just ends up killing a rel
 uses what a release brings, as a user would, before the release is prepared: preparing (the version, the record, the
 full check, the card) comes after the owner accepts it, and the release after that.
 
+## Scope first: agree what is in the release
+
+**Before any work on a release starts, the owner agrees what is in it** (the owner, 2026-12-17: "we used to agree on
+what was in a release before we started it"). The coordinator puts the release's milestone to the owner as one list:
+each issue in every repo, what a user would notice from it, and the open questions it needs answered. Nothing is
+built for the release until the owner agrees the list. A release is sized so a user notices something worth having,
+usually two or three steps of a plan, not one: each release costs the same acceptance card, full check, upload and
+site update however small it is. Anything that comes up later goes to the next release's milestone unless the
+owner says otherwise.
+
 ## 0. Acceptance: the owner uses it first
 
 **Pre-release versions.** Nothing handed to anyone carries a released version. Right after a release, `main` moves to
 the next planned version, marked beta: for OODOS the banner and `VER` say `OODOS 2.7 beta build 48`, and
 `OS_VERSION` gives 2.7 with `OSVF_DEV` set. If the plan changes (2.6.2, not 2.7), `main`'s version changes with it.
-Every card built for anyone to try gets its own build number, raised by a one-line commit on `main` just before it is
-built, so two cards with one number are the same card. The release drops "beta", clears `OSVF_DEV` and takes the next
+Every card built for anyone to try has a build number of its own, so two cards with one number are the same card.
+The first card of a release is built from `main` at its beta build, as it is; only a later card, after a fix that
+follows a card already given to the owner, raises the build first, by a one-line commit on `main` (the owner,
+2026-12-17: fewer build numbers, less overhead). The release drops "beta", clears `OSVF_DEV` and takes the next
 build: `OODOS 2.7 build 49`, as 2.7 was. The Mac app's version stays numeric, as macOS wants, and its build number is already
 unique (the build's UTC time); a pre-release build carries a beta label, shown in the window's title and the About
 panel (`Version 1.3.1 beta (202612111647)`), which the release build drops. Candidates' folders and files say the
@@ -28,7 +40,7 @@ owner, 2026-12-11.)
    short list of what to try and the nearest thing that exists to judge it by (EDIT, for a full-screen program).
    What the owner finds is fixed, or written down for later, before the next milestone starts.
 2. **The release's acceptance card.** When everything meant for the release is on `main`, a card is built from
-   `main` as it is (its beta version, with the build raised for it): the changed suites have passed on each branch, and the pinned `oobasic`'s
+   `main` as it is (its beta version and build): the changed suites have passed on each branch, and the pinned `oobasic`'s
    tests run against it. It goes to `https://assets.oneoffendeavors.com/oo-2/oodos/candidates/<v>-beta-b<build>/` (with its
    `.sha256`), never to `latest.json`, with what's new and what to try. It runs first in the real Mac app (step 6
    below), so the owner's time goes on using it, not on finding what a test would.
