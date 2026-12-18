@@ -17,8 +17,8 @@ built.
 
 The files hold the commits: read them there, as a table here would go stale.
 
-`oodos2/Makefile` reads the same oofs, oocc and oobasic lines to build the card. `oobasic` is assembled and linked by the pinned `oocc`
-(`oodos`'s `tools/toolchain/oocc.sh oobasic`).
+`oodos2/Makefile` reads the same oofs, oocc and oobasic lines to build the card. `oobasic` is assembled and linked
+by the pinned `oocc` (`oodos`'s `tools/toolchain/oocc.sh oobasic`).
 
 Other links that aren't pins:
 
