@@ -15,7 +15,7 @@ The public pages are at [oneoffendeavors.com](https://oneoffendeavors.com/).
 |---|---|---|
 | `oo-1` | The OO-1: a W65C02S backplane computer, its cards and its ROM BIOS | 1.0, frozen: fixes only. [Page](https://oneoffendeavors.com/projects/oo-1/) |
 | `oo-2` | The OO-2: the successor, a W65C816S backplane computer (16 MB, 10.23 MHz), its design and ROM BIOS | Being designed; BIOS 0.12, kit `oo2/0.12`. [Page](https://oneoffendeavors.com/projects/oo-2/) |
-| `oodos` | OODOS: 1.x (CP/M 3 style, for the OO-1) and 2.x (preemptive, for the OO-2) | 1.0.1 frozen; **2.9 current** |
+| `oodos` | OODOS: 1.x (CP/M 3 style, for the OO-1) and 2.x (preemptive, for the OO-2) | 1.0.1 frozen; **2.11 current** (the latest `oodos-2.*` tag) |
 | `oofs` | OOFS: OODOS 2.x's crash-safe file system, as a C library and host tools | Format 1, frozen for OODOS 2.0 |
 | `ooap` | The OO-AP: a math co-processor card, its model and data | 0.2 |
 
@@ -23,8 +23,8 @@ The public pages are at [oneoffendeavors.com](https://oneoffendeavors.com/).
 
 | Repo | What it is | State |
 |---|---|---|
-| `oocc` | The One Off C Compiler: native 65816 C, from cc65 | 1.5.0 |
-| `oobasic` | OOBASIC: GW-BASIC for the OO-2, in 65816 assembly (derived from Microsoft's MIT-licensed GW-BASIC) | Ships on OODOS 2.9's card |
+| `oocc` | The One Off C Compiler: native 65816 C, from cc65 | 1.6.0 (the latest `oocc-*` tag) |
+| `oobasic` | OOBASIC: GW-BASIC for the OO-2, in 65816 assembly (derived from Microsoft's MIT-licensed GW-BASIC) | Ships on every OODOS 2.x card |
 
 **Supporting**
 
@@ -52,6 +52,8 @@ program is [examples/starter](examples/starter/README.md).
 - [sdk/](sdk/README.md): how the OO-2 SDK is built; [examples/](examples/): programs to start from.
 - [livery/](livery/): the system's artwork (every product's plate, in every format) and its design guide,
   [livery/DESIGN.md](livery/DESIGN.md). All rights reserved ([livery/NOTICE.md](livery/NOTICE.md)).
+- [LICENSE](LICENSE): this repository's own work, under the MIT License; [THIRD-PARTY.md](THIRD-PARTY.md): what
+  it carries of others' (the Barlow fonts).
 - [TRADEMARKS.md](TRADEMARKS.md): the names and logos are One Off Endeavors, LLC's trademarks, not under any
   repository's licence.
 - [AGENTS.md](AGENTS.md): how agents work across the repos.

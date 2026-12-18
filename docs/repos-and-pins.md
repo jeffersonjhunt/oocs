@@ -4,17 +4,21 @@ Repos depend on each other by **pins**: a full commit hash of the other repo's `
 uses it. A build takes the pinned source with `git archive`, never from a checkout, so a pin says exactly what was
 built.
 
-## Who pins whom (2026-12-09)
+## Who pins whom
 
-| Repo | Pins | Where | Now |
-|---|---|---|---|
-| `oodos` | `oofs` | `OOFS_PIN`, test/oo2/CMakeLists.txt | `60b4ca5` |
-| `oodos` | `oocc` | `OOCC_PIN`, the same file | `9cd17a7` (tag `oocc-1.0.0`) |
-| `oodos` | `oobasic` | `OOBASIC_PIN`, the same file | `bcb3162` |
-| `oobasic` | `oodos` | `OODOS_PIN`, its Makefile, for its tests under OODOS | `8029a99` |
+| Repo | Pins | Where |
+|---|---|---|
+| `oodos` | `oofs` | `OOFS_PIN`, test/oo2/CMakeLists.txt |
+| `oodos` | `oocc` | `OOCC_PIN`, the same file |
+| `oodos` | `oobasic` | `OOBASIC_PIN`, the same file |
+| `oodos` | `ooe-6502`'s test API, by version | `OODOS_TEST_API_PIN`, the same file: the oldest version its tests take |
+| `oobasic` | `oodos` | `OODOS_PIN`, its Makefile, for its tests under OODOS |
+| `oocs` | `oocc`, `oodos`, `oofs`, `ooe-6502`, a kit and the released OODOS card | [sdk/pins](../sdk/pins), what each OO-2 SDK is built from |
 
-`oodos2/Makefile` reads the same lines to build the card. `oobasic` is assembled and linked by the pinned `oocc`
-(`oodos`'s `tools/toolchain/oocc.sh oobasic`).
+The files hold the commits: read them there, as a table here would go stale.
+
+`oodos2/Makefile` reads the same oofs, oocc and oobasic lines to build the card. `oobasic` is assembled and linked
+by the pinned `oocc` (`oodos`'s `tools/toolchain/oocc.sh oobasic`).
 
 Other links that aren't pins:
 
