@@ -46,7 +46,7 @@ agent accounts, briefing and verifying builders, acceptance first, pins). What f
 ## Testing, in proportion
 
 - While building, run only the suites the change touches.
-- **One gate per branch**, at its end (most repos: `tools/check.sh changed`), run through this repo's
+- **One gate per branch**, at its end (oodos and ooe-6502: `tools/check.sh changed`; elsewhere the repo's AGENTS.md names its gate), run through this repo's
   `tools/gate.sh`, which holds the machine's gate lock: one gate at a time. The full check runs for a release, once.
 - No mutation tests, must-fail cases, or pinned sizes, counts or times by default. A measurement is reported, not
   pinned.
@@ -79,4 +79,4 @@ agent accounts, briefing and verifying builders, acceptance first, pins). What f
   License.
 - Protected test material is never opened, listed, printed or named; tests use it only where their repo says.
 - Nothing private goes in any repo here: no host names, home paths, personal details or credentials. Several are
-  mirrored publicly on GitHub (oo-1, oo-2, oodos, oofs, ooe-6502 and oocs), and any of the others may be later.
+  mirrored publicly on GitHub (oo-1, oo-2, oodos, oofs, ooap, oocc, oobasic, ooe-6502 and oocs), and any of the others may be later.
