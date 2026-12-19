@@ -6,7 +6,8 @@ on GitHub are the source, complete and open: that is what every licence we use a
 ## Our own work
 
 Each repository's `LICENSE` covers its own code and assets: Copyright (c) Jefferson J. Hunt, under the MIT License.
-Everything not listed as third party (below) is ours, under that licence.
+Everything not listed as third party (below) is ours, under that licence. **oocc is the exception:** its `LICENSE` is
+the zlib licence, kept from cc65, which it is derived from.
 
 Two exceptions stay as they are: the OOE logo and the OOCS livery are all rights reserved (each repository that
 carries them says so in its `TRADEMARKS.md`), and the console font keeps its CC BY-SA credit.
