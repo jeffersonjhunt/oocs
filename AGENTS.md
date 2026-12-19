@@ -49,6 +49,10 @@ agent accounts, briefing and verifying builders, acceptance first, pins). What f
 - **One gate per branch**, at its end (oodos and ooe-6502: `tools/check.sh changed`; elsewhere the repo's
   AGENTS.md names its gate), run through this repo's `tools/gate.sh`, which holds the machine's gate lock: one gate
   at a time. The full check runs for a release, once.
+- **No wall-clock time in a test, gate, bench or profile** (the owner, 2026-12-18). Compare content, never file
+  dates, and never check that a clock was set. Tools that stamp a time follow `SOURCE_DATE_EPOCH`, which `tools/gate.sh`
+  sets to the fixed test time; a test about dates sets its own clock and says so in its name. When a result varies
+  between runs, suspect the clock first.
 - No mutation tests, must-fail cases, or pinned sizes, counts or times by default. A measurement is reported, not
   pinned.
 - Never loosen a test to make it pass. If one fails, find out whether `main` fails it too, and say so.
