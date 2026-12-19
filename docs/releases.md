@@ -19,6 +19,21 @@ usually two or three steps of a plan, not one: each release costs the same accep
 site update however small it is. Anything that comes up later goes to the next release's milestone unless the
 owner says otherwise.
 
+## Once a week: Friday night
+
+**Releases go out once a week, on Friday night** (the owner, 2026-12-18: "adopt a once a week release cadence where we
+only push to the website on friday nights. so we build all week but only make a website official release once a
+week to save time"). During the week the work goes on as before: issues built and merged, acceptance cards made and
+tried, a release prepared once it is accepted. What is public waits for Friday night, in one batch:
+
+- **Friday night, on the owner's word:** every release accepted that week goes out together, by the steps below
+  (the tags, the uploads, the Gitea releases, `latest.json`), and the site follows it the same night: staging, its
+  checks, then production. One site update a week, however many products were released.
+- **During the week**, nothing goes to the release folders, `latest.json` or the live site. Candidates still go to
+  the `candidates/` folders for the owner to try.
+- **A fix that can't wait** (a released card that loses data, a site that's down) goes out when the owner says, not
+  on Friday; it is the exception, and the owner names it.
+
 ## 0. Acceptance: the owner uses it first
 
 **Pre-release versions.** Nothing handed to anyone carries a released version. Right after a release, `main` moves to
