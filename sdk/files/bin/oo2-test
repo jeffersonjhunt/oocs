@@ -12,7 +12,8 @@ emulator's debugger. SCRIPT is one step a line, done in order:
     fail TEXT                the run fails if COM1 ever prints TEXT (every fail line counts from the start)
     sleep MS                 run MS milliseconds of machine time (the OO-2's, not this computer's)
     key SPEC...              press and release keys on the USB keyboard: right, esc, ctrl+c, x, A, $29 ...
-    usb TEXT                 type TEXT on the USB keyboard (US layout; \\r is Return)
+    usb TEXT                 type TEXT on the USB keyboard (US layout; \\r is Return), exactly as written:
+                             capitals and small letters come out as given, whatever Caps Lock is (SDK 0.4)
     type TEXT                type TEXT on COM1, as a terminal would
     mouse ARGS               the USB mouse: move DX DY, to X Y, down|up|click [B], wheel N
     screen-has ROW COL TEXT  the text layer shows TEXT at ROW, COL (from 0: 30 rows of 80 at 640 x 480, 37 of 100 at

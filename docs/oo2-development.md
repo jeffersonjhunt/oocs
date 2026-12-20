@@ -338,7 +338,7 @@ screen-shows SYSTEM:/>
 | `fail TEXT` | fails the test if COM1 ever prints `TEXT` |
 | `sleep MS` | runs `MS` milliseconds of the machine's time (not your computer's) |
 | `key SPEC...` | presses and releases USB keys: `right`, `esc`, `enter`, `x`, `A`, `ctrl+c`, `$29` (a HID usage) |
-| `usb TEXT` | types `TEXT` on the USB keyboard |
+| `usb TEXT` | types `TEXT` on the USB keyboard, exactly as written: letters come out in the case given, whatever Caps Lock is (from SDK 0.4; before it, with Caps Lock on at power-up, a `key capslock` first was needed) |
 | `type TEXT` | types `TEXT` on COM1, as a terminal would |
 | `mouse ARGS` | the USB mouse: `move DX DY`, `to X Y`, `click`, `down`, `up`, `wheel N` |
 | `screen-has ROW COL TEXT` | the text screen shows `TEXT` at that row and column (from 0: 30 rows of 80 at 640 x 480, 37 of 100 at 800 x 600) |
