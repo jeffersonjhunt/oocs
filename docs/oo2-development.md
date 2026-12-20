@@ -418,8 +418,9 @@ breakpoint at the real address (`b 06:BD2B`) and run on. Run twice from the same
 the same place, so the second run stops there.
 
 **printf.** The console works while your program holds the screen: from OODOS 2.13 what it prints is kept on its
-terminal's screen, and shows when the program gives the display back. To see it as it happens in `oo2-run` or
-`oo2-test`, write it as an `ESC _` string too, which reaches COM1 (section 9).
+terminal's screen, and shows when the program gives the display back. An `ESC _` string reaches COM1 as it is
+written (section 9): `oo2-test`'s `wait` and its `--transcript` see it, though your terminal, in `oo2-run`, hides it
+as terminals do.
 
 **When a program faults** (a `BRK`, a `COP`, or Break on the keyboard), OODOS ends it and gives back the screen,
 the keyboard and the sound card ([chapter 2](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/02-programs.md)

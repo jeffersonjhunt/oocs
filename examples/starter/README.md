@@ -15,5 +15,5 @@ In `make run` your terminal is COM1, a terminal of its own with its own shell (f
 display and the USB keyboard, so it starts on the screen, not there, and the arrow keys you press there aren't the
 USB keyboard's. Press Ctrl-], then at the `debug>` prompt `type STARTER\r` (typed on the USB keyboard) and `r` to
 run; then Ctrl-] again and `key right` (or `key esc`), `screen ball.ppm` to save the screen, `r` to run on and `q`
-to quit. COM1 shows the starter's lines, which it says there for its test. To see the ball and play it with the
-keyboard, put `build/starter.img` in the Mac app's SD slot or the web page's (Settings, SD card, Insert…). [docs/oo2-development.md](../../docs/oo2-development.md) explains each step. MIT licence ([LICENSE](LICENSE)).
+to quit. To see the ball and play it with the keyboard, put `build/starter.img` in the Mac app's SD slot or the web
+page's (Settings, SD card, Insert…). [docs/oo2-development.md](../../docs/oo2-development.md) explains each step. MIT licence ([LICENSE](LICENSE)).
