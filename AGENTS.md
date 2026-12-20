@@ -41,7 +41,9 @@ agent accounts, briefing and verifying builders, acceptance first, pins). What f
   ([docs/repos-and-pins.md](docs/repos-and-pins.md)).
 - **Shared code runs its dependants' suites.** An oodos change to D-Flat, its port or the shell also runs oobasic's
   `make test-oo2` at that oodos commit; an oobasic change to what it does on OODOS also runs against current oodos
-  `main`, not only its pin.
+  `main`, not only its pin. An ooe-6502 change to what its test API or kits do (typing, keys, the rig, a kit) runs
+  oodos's gate and oobasic's `make test-oo2` against that ooe-6502 commit before it merges: oodos's gate builds
+  against ooe-6502's `main`, so otherwise the change breaks oodos unseen.
 
 ## Testing, in proportion
 
