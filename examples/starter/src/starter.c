@@ -4,12 +4,13 @@
  * It takes the display (VID_OPEN), the keyboard's events (IN_OPEN) and the sound card (SND_OPEN), and gives each back
  * before it ends; OODOS would give them back anyway, however the program ended. The keys come from the USB keyboard
  * as input events (IN_READ), each with its HID usage: the arrows and Esc by their usage, any other key that makes a
- * character beeps. It says on the console when it is ready and where the ball ended, for its test
- * (test/starter.test) and for you.
+ * character beeps. It says on the console when it is ready and where the ball ended, for you, and says the same to
+ * COM1 for its test (test/starter.test): see say().
  *
  * The calls are in OODOS's Programmer's Guide: chapter 7 (input), 8 (video) and 9 (sound), and os.h.
  *
  * MIT licence: see LICENSE beside this folder. */
+#include <stdarg.h>
 #include <stdio.h>
 #include <os.h>
 
@@ -32,11 +33,26 @@ static unsigned x = (320u - SIZE) / 2u, y = (240u - SIZE) / 2u;
 static unsigned beeps;
 static int sound;
 
+/* A line on the console, and the same line to COM1 for a test to wait for. From OODOS 2.13 COM1 is a terminal of
+ * its own and doesn't show what a program on the screen prints; an ESC _ string, which the screen never shows, is
+ * sent to COM1 as well (OODOS's Programmer's Guide, chapter 3, CON_WRITE's escape codes). */
+static void say(const char *fmt, ...)
+{
+    char line[80];
+    va_list ap;
+
+    va_start(ap, fmt);
+    vsnprintf(line, sizeof line, fmt, ap);
+    va_end(ap);
+    printf("%s\n\033_%s\r\n\033\\", line, line);
+    fflush(stdout);
+}
+
 /* Stop with a message if a call failed: OODOS puts the display, keys and sound back as the program ends. */
 static void check(const char *what, unsigned e)
 {
     if (e) {
-        printf("starter: error %u at %s\n", e, what);
+        say("starter: error %u at %s", e, what);
         os_exit(1);
     }
 }
@@ -127,8 +143,7 @@ int main(void)
     /* The keyboard's events, its characters kept from the console while we run (INO_TAKE). */
     check("in_open", in_open(INK_KEY, INO_TAKE));
     sound = snd_open() == 0;                    /* no sound card: no beeps, and no error */
-    printf("starter: ready%s\n", sound ? "" : " (no sound)");
-    fflush(stdout);
+    say("starter: ready%s", sound ? "" : " (no sound)");
 
     while (!quit) {
         moved = 0;
@@ -155,6 +170,6 @@ int main(void)
         snd_close();
     in_close();
     check("vid_close", vid_close());        /* the console's screen comes back */
-    printf("starter: ended at %u,%u after %u beep%s\n", x, y, beeps, beeps == 1 ? "" : "s");
+    say("starter: ended at %u,%u after %u beep%s", x, y, beeps, beeps == 1 ? "" : "s");
     return 0;
 }

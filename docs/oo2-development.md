@@ -37,7 +37,7 @@ There is one archive for each platform: `linux-x86_64`, `linux-arm64` and `macos
 beside it. Download both, check the sum, and unpack the archive wherever you like:
 
 ```
-V=0.2.0
+V=0.3.0
 P=linux-x86_64                       # or linux-arm64, or macos-universal
 U=https://assets.oneoffendeavors.com/oo-2/sdk/$V
 curl -fLO $U/oo2-sdk-$V-$P.tar.gz
@@ -51,7 +51,32 @@ Put the `export` line in your shell's profile, or give `OO2SDK=...` to make each
 above. A Mac marks a file a browser downloads, and then won't run the SDK's tools; if that happens, clear the mark
 with `xattr -dr com.apple.quarantine $OO2SDK`.
 
-**What's new in 0.2.0.** Its card is OODOS 2.9, the first with fonts beyond the console's: `oo2-font` makes one
+**What's new in 0.3.0.** Its card is OODOS 2.13, and its compiler oocc 1.10. What you will notice:
+
+- **COM1 is a terminal of its own** (from OODOS 2.13): the screen with the USB keyboard is one terminal and COM1
+  another, each with its own shell. What a program prints goes to its own terminal, so a program started on the
+  screen no longer prints to COM1, which `oo2-run` and `oo2-test` read. A program that takes the display or the
+  input events (`VID_OPEN`, `IN_OPEN`) must be started on the screen (`usb PROG\r` in a test, or the debugger's
+  `type PROG\r`); from COM1 those calls give `E_UNSUPP`. To tell a test what it is doing, a program writes an
+  `ESC _` string, which the screen never shows and COM1 always gets, as the starter's `say()` does (section 9).
+- **The card's console starts in 800 x 600 with the VGA font**, 100 columns by 37 rows (its `/System/Startup` has
+  `MODE 1` and `FONT VGA`). A program that writes to the console should ask its size (`CON_SIZE`) rather than
+  assume 80 x 30. A program that takes the display still gets 640 x 480 unless it asks for another mode, so
+  the starter, and its test's `pixel` checks, are as before. `oo2-test`'s text checks read the screen at its size.
+- **The mouse pointer and the text cursor are the video card's**, and a program can give the pointer an arrow of its
+  own: [`CON_PTRSHAPE`](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/03-function-reference.md#os-010e)
+  (the console group's interface 8), `con_ptrshape()` in C. The screen has four terminals (Ctrl+Alt+F1 to F4); with
+  COM1's, they are the console group's interface 9: the console calls act on the caller's terminal.
+- **256 sound objects** at once, where there were 32 (`SND_OBJECTS`; the sound group's interface 3).
+- **oocc 1.10:** `__attribute__ ((constructor))` on a C function has the start-up code call it before `main()`;
+  `-O` puts small static functions inline. A link config of your own needs one more line (section 5). It also
+  carries a preview of Objective-C for oocc 2.0, which isn't frozen yet.
+
+A program that printed on the screen for a test to read on COM1 now writes `ESC _` strings for it (section 9).
+OODOS's [docs/oodos2-freeze.md](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-freeze.md) lists every
+change to what earlier releases froze.
+
+**What was new in 0.2.0.** Its card is OODOS 2.9, the first with fonts beyond the console's: `oo2-font` makes one
 and `FONT -I` installs it, both on the SDK's own card (section 7). Its compiler is oocc 1.5: the memory models are
 named MEDIUM and LARGE (`--model`, which replaces `--data-model`; `-t oodos` is LARGE, as before), `__far` points
 into any bank from a MEDIUM program, structs pass and return by value at any size, and MEDIUM's libraries are
@@ -141,6 +166,16 @@ beside its `bin/` folder.
 **A link config** is only needed if your program's layout is unusual. `cl65 -t oodos` uses the SDK's
 `cfg/oodos.cfg`. To change it, copy that file into your repository and link with `-C yours.cfg` (oocc's
 [doc/oodos.md, "Layouts of your own"](https://github.com/jeffersonjhunt/oocc/blob/main/doc/oodos.md#layouts-of-your-own-ld65s-o816-format)).
+From oocc 1.10 (SDK 0.3.0) the start-up code runs the constructors, and a config that links it must have the
+constructor table's line in its `FEATURES`, or the link fails with "Unresolved external `__CONSTRUCTOR_TABLE__`".
+A copy of 0.3.0's `cfg/oodos.cfg` has it; a config copied from an earlier SDK needs it added:
+
+```
+FEATURES {
+    CONDES: type = constructor, label = __CONSTRUCTOR_TABLE__, count = __CONSTRUCTOR_COUNT__,
+            segment = RODATA, order = decreasing, entrysize = 4;
+}
+```
 
 Add `build/` to `.gitignore`. Pin the SDK version you build with in your README, so that someone else can build
 the same program.
@@ -159,6 +194,11 @@ $OO2SDK/bin/cl65 -t oodos -O -m build/PROG.map -Ln build/PROG.lbl -o build/PROG.
 - **Memory:** pointers are 24 bits, and each object lies within one 64 KB bank. A program's code can span several
   banks. The stack is 4 KB unless you ask (`--stack-size`). oocc's [doc/oodos.md](https://github.com/jeffersonjhunt/oocc/blob/main/doc/oodos.md)
   says what each of these means for you.
+- **Constructors:** a function marked `__attribute__ ((constructor))` is called before `main()`, once the C library
+  is ready (oocc's [spec/abi-65816.md](https://github.com/jeffersonjhunt/oocc/blob/main/spec/abi-65816.md),
+  section 13).
+- **`-O`** optimises, and puts a small static function inline where it is called (`OOCC_OPT_OFF=Inline` turns that
+  off).
 - **`-m` and `-Ln`** write the map and the labels, for debugging (section 10). Add `-g` to have static functions'
   names among the labels too.
 - **Warnings:** treat them as errors. They are almost always real on this target.
@@ -251,12 +291,14 @@ card is; with an earlier SDK, give `oo2-mkcard --base` a card of OODOS 2.9 or la
 
 There are three ways to run a card. They run the same machine.
 
-**The command-line emulator**, `oo2-run build/prog.img`. Your terminal is the OO-2's serial port, COM1, and OODOS
-uses COM1 as its console beside the screen. So you see what the console prints and type at the shell. You don't
-see the screen there, and what you type reaches programs as console characters, not as USB keyboard events; but the
-debugger can press USB keys, move the mouse and save the screen (section 10). It is the quickest way to run a
-program, and tests run the same emulator (section 9). Add `--fast` to run as fast as your computer can, rather
-than at the OO-2's 10.23 MHz. The card is written through: what OODOS writes to it stays.
+**The command-line emulator**, `oo2-run build/prog.img`. Your terminal is the OO-2's serial port, COM1, which is a
+terminal of its own (from OODOS 2.13): it has its own shell, and you see what OODOS says and what the programs you
+start there print. You don't see the screen there, nor what programs started on it print, and what you type
+reaches programs as console characters, not as USB keyboard events. A program that takes the display or reads input
+events won't start from COM1 (`E_UNSUPP`): start it on the screen from the debugger, with `type PROG\r` (the USB
+keyboard). The debugger can press USB keys, move the mouse and save the screen too (section 10). It is the quickest
+way to run a program, and tests run the same emulator (section 9). Add `--fast` to run as fast as your computer
+can, rather than at the OO-2's 10.23 MHz. The card is written through: what OODOS writes to it stays.
 
 **The Mac app** (ooe-6502's, for macOS): the screen, the USB keyboard and mouse, sound, and a terminal on COM1. It
 opens the OO-2 with the latest OODOS card; put your own card in its SD slot from a file. Changes are saved back to
@@ -285,23 +327,24 @@ pixel 344 248 FC2
 pixel 324 248 024
 key esc
 wait starter: ended at 164,116 after 1 beep
-wait SYSTEM:/> 
+sleep 100
 screen-shows starter: ended at 164,116 after 1 beep
+screen-shows SYSTEM:/> 
 ```
 
 | Step | What it does |
 |---|---|
-| `wait TEXT` | runs until COM1 prints `TEXT` (the console's output, which the screen shows too) |
+| `wait TEXT` | runs until COM1 prints `TEXT`: OODOS's own messages, COM1's shell and programs, and any program's `ESC _` strings |
 | `fail TEXT` | fails the test if COM1 ever prints `TEXT` |
 | `sleep MS` | runs `MS` milliseconds of the machine's time (not your computer's) |
 | `key SPEC...` | presses and releases USB keys: `right`, `esc`, `enter`, `x`, `A`, `ctrl+c`, `$29` (a HID usage) |
 | `usb TEXT` | types `TEXT` on the USB keyboard |
 | `type TEXT` | types `TEXT` on COM1, as a terminal would |
 | `mouse ARGS` | the USB mouse: `move DX DY`, `to X Y`, `click`, `down`, `up`, `wheel N` |
-| `screen-has ROW COL TEXT` | the text screen shows `TEXT` at that row and column (from 0: 30 rows of 80) |
+| `screen-has ROW COL TEXT` | the text screen shows `TEXT` at that row and column (from 0: 30 rows of 80 at 640 x 480, 37 of 100 at 800 x 600) |
 | `screen-shows TEXT` | the text screen shows `TEXT` somewhere |
 | `cell ROW COL HEX` | that cell's attribute (`AA`), or its character and attribute (`CCAA`) |
-| `pixel X Y RGB` | the screen's pixel at `X`, `Y` (640 by 480) is that colour, as the palette writes it (`$0RGB`), in the last finished frame |
+| `pixel X Y RGB` | the screen's pixel at `X`, `Y` (from 0, in the screen's mode) is that colour, as the palette writes it (`$0RGB`), in the last finished frame |
 | `screen FILE` | saves the screen, the last finished frame, as a picture (PPM), to look at |
 
 In `TEXT`, `\r` is Return, `\e` Esc and `\xHH` any byte. The full list is at the top of `$OO2SDK/bin/oo2-test`.
@@ -317,7 +360,21 @@ printed. Each step that runs the machine fails after 60 seconds of your computer
 **Keys go where a program reads them.** A program that reads input events (`IN_READ`) gets the USB keyboard's keys
 and the mouse: use `key`, `usb` and `mouse`. A program that reads the console (`getchar`, `con_getc`) gets COM1's
 characters and, unless another program has taken them, the USB keyboard's: `type` or `usb`. The shell reads the
-console, so `usb PROG\r` or `type PROG\r` starts a program.
+console, so `usb PROG\r` starts a program on the screen's terminal and `type PROG\r` one on COM1's. A program that
+takes the display or reads input events must be started with `usb`.
+
+**What COM1 sees.** From OODOS 2.13 COM1 is a terminal of its own, and `wait` and `fail` read only COM1: OODOS's own
+messages, COM1's shell and the programs started there, and every program's `ESC _` strings. What a program started
+on the screen prints, and the screen's shell prompt, don't reach it. So a program a test waits on says its lines as
+`ESC _` strings too, which the screen never shows (the Programmer's Guide's [`CON_WRITE`]({FR}#os-0103), its escape
+codes); the starter's `say()` prints each line on the screen and again for COM1:
+
+```c
+printf("%s\n\033_%s\r\n\033\\", line, line);
+```
+
+To check what the screen's terminal shows after a program ends, `sleep` and then `screen-shows`, as the starter's
+test does for its last line and the prompt.
 
 **The screen.** The text checks read whichever layer is in text mode: the console's, or a program's own text layer.
 `pixel` reads the picture itself, sprites and bitmaps included.
@@ -331,7 +388,7 @@ milliseconds, so it waits as long however fast your computer runs the test.
 Sound can't be checked by a test: have the program
 count what it played and print it, as the starter does with its beeps.
 
-**Make your program easy to test:** print a line when it is ready and one with its result when it ends, and keep
+**Make your program easy to test:** say a line when it is ready and one with its result when it ends, and keep
 its logic in functions that a test program can call and check, printing what it finds.
 
 ## 10. Debugging
@@ -360,8 +417,9 @@ The difference from `draw`'s label is the code segment's offset, the same for ev
 breakpoint at the real address (`b 06:BD2B`) and run on. Run twice from the same boot, a program has loaded at
 the same place, so the second run stops there.
 
-**printf.** The console works while your program holds the screen: what it prints goes to COM1, which `oo2-run` and
-`oo2-test` show.
+**printf.** The console works while your program holds the screen: from OODOS 2.13 what it prints is kept on its
+terminal's screen, and shows when the program gives the display back. To see it as it happens in `oo2-run` or
+`oo2-test`, write it as an `ESC _` string too, which reaches COM1 (section 9).
 
 **When a program faults** (a `BRK`, a `COP`, or Break on the keyboard), OODOS ends it and gives back the screen,
 the keyboard and the sound card ([chapter 2](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/02-programs.md)
@@ -374,6 +432,7 @@ In the [OODOS 2.x Programmer's Guide](https://github.com/jeffersonjhunt/oodos/bl
 | You want | Read |
 |---|---|
 | How a program starts, ends, runs others, and shares the machine | [chapter 2, programs](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/02-programs.md) |
+| The console: its terminals, size, screen mode, cells and the pointer | [chapter 3, group $01](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/03-function-reference.md#os-0100) |
 | Every call, by number | [chapter 3, the function reference](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/03-function-reference.md) |
 | os.h's C functions | [chapter 4, the C wrappers](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/04-c-wrappers.md) |
 | Files, folders and volumes | [chapter 5, files](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/05-files.md) |
