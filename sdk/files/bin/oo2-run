@@ -3,8 +3,9 @@
 #
 #   oo2-run [--fast] CARD.img [EMULATOR OPTION...]
 #
-# The terminal is the OO-2's COM1, which OODOS uses as its console beside the screen: type at the prompt as on the
-# machine. Ctrl-] stops the machine at the debugger's prompt (h lists its commands, r runs on, q quits); Ctrl-C quits.
+# The terminal is the OO-2's COM1, from OODOS 2.13 a terminal of its own beside the screen's, with its own shell: type
+# at its prompt as on the machine. Ctrl-] stops the machine at the debugger's prompt (h lists its commands, r runs on,
+# q quits; type TEXT types on the USB keyboard, which starts a program on the screen); Ctrl-C quits.
 # --fast runs as fast as this computer can (--clock 0) instead of at 10.23 MHz. The emulator's own options follow
 # the card: --symbols FILE (labels for the debugger: ld65's -Ln), --break ADDR, --halt, --log FILE and the rest
 # (ooe-emulator with no arguments lists them).

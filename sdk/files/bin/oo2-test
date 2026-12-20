@@ -7,17 +7,20 @@ or COM1), the mouse, text waited for, and the screen checked.
 The machine boots a copy of CARD (the card isn't changed) as fast as this computer can run it, driven through the
 emulator's debugger. SCRIPT is one step a line, done in order:
 
-    wait TEXT                run until COM1 prints TEXT (the console's output; the screen shows it too)
+    wait TEXT                run until COM1 prints TEXT (COM1's terminal's output, OODOS's own messages, and a
+                             program's ESC _ strings: from OODOS 2.13 not what a program on the screen prints)
     fail TEXT                the run fails if COM1 ever prints TEXT (every fail line counts from the start)
     sleep MS                 run MS milliseconds of machine time (the OO-2's, not this computer's)
     key SPEC...              press and release keys on the USB keyboard: right, esc, ctrl+c, x, A, $29 ...
     usb TEXT                 type TEXT on the USB keyboard (US layout; \\r is Return)
     type TEXT                type TEXT on COM1, as a terminal would
     mouse ARGS               the USB mouse: move DX DY, to X Y, down|up|click [B], wheel N
-    screen-has ROW COL TEXT  the text layer shows TEXT at ROW, COL (from 0: rows 0-29, columns 0-79)
+    screen-has ROW COL TEXT  the text layer shows TEXT at ROW, COL (from 0: 30 rows of 80 at 640 x 480, 37 of 100 at
+                             800 x 600)
     screen-shows TEXT        the text layer shows TEXT somewhere, within one row
     cell ROW COL HEX         the text cell at ROW, COL has attribute AA (two hex digits), or code and attribute CCAA
-    pixel X Y RGB            the screen's pixel at X, Y (0-639, 0-479) is colour RGB: three hex digits, as $0RGB
+    pixel X Y RGB            the screen's pixel at X, Y (from 0, in the screen's mode: 640 x 480 or 800 x 600) is
+                             colour RGB: three hex digits, as $0RGB
                              (in the last finished frame: sleep 100 after the screen changes, first)
     screen FILE              keep the screen as a PPM picture in FILE (the last finished frame)
     # ...                    a comment (and blank lines are skipped)
@@ -27,6 +30,10 @@ TEXT is the rest of the line after one space, trailing spaces kept, with escapes
 USB keyboard and mouse as input events (IN_READ); COM1's keys are the console's (CON_IN), and so are the USB
 keyboard's characters unless a program takes them. The text layer is the one in text mode on layer 0 or 1: the
 console's, unless a program holds the display with a text layer of its own.
+
+From OODOS 2.13 COM1 is a terminal of its own: it no longer shows what a program on the screen prints, nor the
+screen's shell prompt. A program started on the screen (usb NAME\r) that a test waits on says its lines to COM1 as
+ESC _ strings too, which the screen never shows (the starter's say() does); or the test sleeps and checks the screen.
 
 pixel and screen read the video card's last finished frame. A change to a layer, the palette or a surface shows only
 in a frame begun after the next vertical blank, so a step that reads pixels just after a change can see the screen
@@ -191,12 +198,14 @@ class Machine:
 
 
 def text_dump(path):
-    """The emulator's text dump (--screen-text's): (30 rows of characters, 30 rows of cells as CCAA)."""
+    """The emulator's text dump (--screen-text's): (the rows of characters, the rows of cells as CCAA), as many rows
+    as its first line says ("text layer N, COLS x ROWS": 30 at 640 x 480, 37 at 800 x 600)."""
     with open(path, encoding="latin-1") as f:
         lines = f.read().split("\n")
-    chars = lines[1:31]
+    rows = int(lines[0].rsplit(" ", 1)[1])
+    chars = lines[1:1 + rows]
     i = lines.index("cells, code and attribute (CCAA, hex)")
-    cells = [row.split() for row in lines[i + 1:i + 31]]
+    cells = [row.split() for row in lines[i + 1:i + 1 + rows]]
     return chars, cells
 
 

@@ -1,9 +1,9 @@
 # The starter's build, card, run and test, by the OO-2 SDK. OO2SDK names the SDK's folder (where its bin/ is):
 #
-#   make OO2SDK=/path/to/oo2-sdk-0.2.0-linux-x86_64          (or export OO2SDK once)
+#   make OO2SDK=/path/to/oo2-sdk-0.3.0-linux-x86_64          (or export OO2SDK once)
 #   make            build/STARTER.816, its map and its labels
 #   make card       build/starter.img: the SDK's OODOS card with STARTER on it
-#   make run        boot that card in the emulator: type STARTER at the prompt (Ctrl-] then q to quit)
+#   make run        boot that card in the emulator: Ctrl-], then type STARTER\r and r (README.md; Ctrl-] then q quits)
 #   make test       the test, headless: test/starter.test
 #   make clean
 
