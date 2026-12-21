@@ -15,7 +15,7 @@ The public pages are at [oneoffendeavors.com](https://oneoffendeavors.com/).
 |---|---|---|
 | `oo-1` | The OO-1: a W65C02S backplane computer, its cards and its ROM BIOS | 1.0, frozen: fixes only. [Page](https://oneoffendeavors.com/projects/oo-1/) |
 | `oo-2` | The OO-2: the successor, a W65C816S backplane computer (16 MB, 10.23 MHz), its design and ROM BIOS | Being designed; BIOS 0.12, kit `oo2/0.12`. [Page](https://oneoffendeavors.com/projects/oo-2/) |
-| `oodos` | OODOS: 1.x (CP/M 3 style, for the OO-1) and 2.x (preemptive, for the OO-2) | 1.0.1 frozen; **2.11 current** (the latest `oodos-2.*` tag) |
+| `oodos` | OODOS: 1.x (CP/M 3 style, for the OO-1) and 2.x (preemptive, for the OO-2) | 1.0.1 frozen; **2.13 current** (the latest released `oodos-2.*` tag) |
 | `oofs` | OOFS: OODOS 2.x's crash-safe file system, as a C library and host tools | Format 1, frozen for OODOS 2.0 |
 | `ooap` | The OO-AP: a math co-processor card, its model and data | 0.2 |
 
@@ -23,8 +23,15 @@ The public pages are at [oneoffendeavors.com](https://oneoffendeavors.com/).
 
 | Repo | What it is | State |
 |---|---|---|
-| `oocc` | The One Off C Compiler: native 65816 C, from cc65 | 1.6.0 (the latest `oocc-*` tag) |
+| `oocc` | The One Off C Compiler: native 65816 C, from cc65 | 1.10.0 (the latest released `oocc-*` tag) |
 | `oobasic` | OOBASIC: GW-BASIC for the OO-2, in 65816 assembly (derived from Microsoft's MIT-licensed GW-BASIC) | Ships on every OODOS 2.x card |
+
+**Libraries for OO-2 programs**
+
+| Repo | What it is | State |
+|---|---|---|
+| `oogs` | OOGS: One Off Graphics & Sound, the OO-2's shared library for games and multimedia (graphics, sound, input and timing), linked into each program | Being designed |
+| `oogui` | OOGUI: graphical windows, controls and widgets for OO-2 desktop applications, built on OOGS | Being designed |
 
 **Supporting**
 
@@ -34,11 +41,13 @@ The public pages are at [oneoffendeavors.com](https://oneoffendeavors.com/).
 
 **Linked:** `ooamp`, the OO-Amp, an application for the OO-1.
 
+**Ports:** `DOOM`, id Software's DOOM on the OO-2; `wolf`, id Software's Wolfenstein 3D on the OO-2 (being started).
+
 ## Writing programs for the OO-2
 
 [docs/oo2-development.md](docs/oo2-development.md) takes you from an empty Linux or Mac machine to a C program
-running on the OO-2, with the OO-2 SDK: one download per platform, built by [sdk/](sdk/README.md). The starter
-program is [examples/starter](examples/starter/README.md).
+running on the OO-2, with the OO-2 SDK (0.3.0, the latest released): one download per platform, built by
+[sdk/](sdk/README.md). The starter program is [examples/starter](examples/starter/README.md).
 
 ## Where things live
 
