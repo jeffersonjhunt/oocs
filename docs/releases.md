@@ -75,7 +75,8 @@ owner, 2026-12-11.)
 4. **The full check**, once, in a fresh build folder, with a fresh seed; then the pinned `oobasic`'s tests against
    the candidate.
 5. **The card**, from the candidate that passed, in a fresh build folder: `oodos2-<v>.img`, `.img.gz` and
-   `.sha256`. Boot that image on the current kit and check the release's features by hand, and files both ways with
+   `.sha256`, and that build's kernel label file, `<OUT>/kernel/BOOT.lbl`, as `BOOT.lbl` (its sum in the same
+   `.sha256`): tools that name OODOS's code (oocc's profiler) fetch it instead of rebuilding the kernel. Boot that image on the current kit and check the release's features by hand, and files both ways with
    the last release's card (on a copy).
 6. **The real Mac app.** On the build Mac, the candidate card runs in the Mac app users have (the latest released
    version) and in one built from `ooe-6502`'s `main`, driven through the app's window by its UI tests
@@ -97,7 +98,8 @@ the owner.
 ## 2. Release (on the owner's word)
 
 1. Merge `release/<v>` into `main` (`--no-ff`), and tag the merge `oodos-<v>`, annotated.
-2. Upload to `https://assets.oneoffendeavors.com/oo-2/oodos/<v>/`: the `.img.gz`, the `.img` and the `.sha256`.
+2. Upload to `https://assets.oneoffendeavors.com/oo-2/oodos/<v>/`: the `.img.gz`, the `.img`, `BOOT.lbl` and the
+   `.sha256`.
 3. Fetch them back over HTTPS and check them against the `.sha256`.
 4. Publish the notes as the Gitea release on the tag `oodos-<v>`, with where the card is and its sums.
 5. Point `latest.json` at the new card (below), last of all, and fetch it back.
