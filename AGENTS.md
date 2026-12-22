@@ -62,9 +62,10 @@ agent accounts, briefing and verifying builders, acceptance first, pins). What f
 
 ## Releases and deploys
 
-- The order is in [docs/releases.md](docs/releases.md). Its step 0 is the acceptance build: a card from `main` with
-  its own beta build number, run first in the Mac app, then used and accepted by the owner. Then prepare on a release
-  branch, then merge, tag and publish on the owner's word.
+- The order is in [docs/releases.md](docs/releases.md), in two stages. **Released** as soon as a version is done:
+  its version on a release branch, one gate, the owner's merge, the tag, and its card on the assets site; not in
+  `latest.json` or on the site. **Published** on Friday night, on the owner's word: the last released version gets
+  the full process, the Mac app and the owner's acceptance, the full check, its notes, `latest.json` and the site.
 - **Release binaries go to the assets site** (`assets.oneoffendeavors.com`), with a `.sha256` beside each, and are
   fetched back and checked. Never to a repo's releases.
 - The website goes to staging first. **Production only on the owner's word**, from the coordinating session. Branches
