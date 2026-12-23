@@ -1,0 +1,15 @@
+# GSHELLO, driven by oo2-test: started on the screen, its picture checked, a key to end it.
+fail gshello: error
+wait SYSTEM:/> 
+usb GSHELLO\r
+wait gshello: drawn
+# the flip shows the frame at the next vertical blank, and pixel reads the last finished frame: run on a little
+sleep 100
+# the background, the rectangle's inside and its outline (gshello.c's colours, as $0RGB)
+pixel 100 100 024
+pixel 320 200 FC2
+pixel 196 200 FFF
+key x
+wait gshello: ended
+# the console's screen is back, with the program's last line on it
+wait-screen gshello: ended

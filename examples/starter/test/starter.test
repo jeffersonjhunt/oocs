@@ -16,9 +16,7 @@ pixel 344 248 FC2
 pixel 324 248 024
 key esc
 wait starter: ended at 164,116 after 1 beep
-# From OODOS 2.13 COM1 is a terminal of its own: the screen's prompt doesn't reach it, so the prompt is looked for
-# on the screen, after the shell has had time to write it. The console's screen is back, with the program's last
-# line on it and the prompt
-sleep 100
-screen-shows starter: ended at 164,116 after 1 beep
-screen-shows SYSTEM:/> 
+# From OODOS 2.13 COM1 is a terminal of its own: the screen's prompt doesn't reach it, so the test waits on the
+# screen itself. The console's screen is back, with the program's last line on it and the prompt
+wait-screen starter: ended at 164,116 after 1 beep
+wait-screen SYSTEM:/> 

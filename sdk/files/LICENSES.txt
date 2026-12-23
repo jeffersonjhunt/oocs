@@ -18,6 +18,8 @@ and logos are no part's licence: TRADEMARKS.md says whose they are.
                (LICENSE). A font oo2font.py (bin/oo2-font) converts is not oodos's or the SDK's: it keeps its own
                licence, and the PSF2 made from it is under that licence too.
   oofs/        bin/mkfs.oofs, oofs and fsck.oofs: MIT (LICENSE).
+  oogs/        lib/oogs.lib, include/gs.h and include/gs/: OOGS, One Off Graphics & Sound: MIT (LICENSE). A
+               program you build links it, on these terms.
   ooe-6502/    bin/ooe-emulator: MIT (LICENSE). Its CPU core is derived from gianlucag/mos6502 (MIT:
                mos6502_LICENSE); it carries lieff/minimp3 (CC0: minimp3_LICENSE), and the OO-AP's arithmetic,
                derived from Microsoft GW-BASIC (MIT: gwbasic_LICENSE). The One Off Endeavors logo, in the video

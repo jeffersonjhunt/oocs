@@ -71,6 +71,16 @@ cp "$src/oodos/oodos2/include/os.h" "$sdk/include/os.h"
 cp "$src/oodos/oodos2/include/os.inc" "$sdk/asminc/os.inc"
 cp "$work/oslib/os.lib" "$sdk/lib/os.lib"
 
+# OOGS by its own Makefile, given this oocc (OOCC) and the staged oodos (OODOS_SRC: the Makefile would otherwise
+# take oodos by git archive, which it needs only to build an oocc of its own)
+echo "== oogs.lib and gs.h, oogs $(short "$OOGS_PIN")"
+make -C "$src/oogs" BUILD="$work/oogs" OOCC="$oocc" OODOS_SRC="$src/oodos" all > "$work/oogs.log" 2>&1 ||
+    { tail -30 "$work/oogs.log"; exit 1; }
+cp "$work/oogs/oogs.lib" "$sdk/lib/oogs.lib"
+cp "$src/oogs/include/gs.h" "$sdk/include/gs.h"
+mkdir -p "$sdk/include/gs"
+cp "$src/oogs/include/gs/"*.h "$sdk/include/gs/"
+
 echo "== oofs $(short "$OOFS_PIN")"
 for a in $archs; do
     rm -rf "$work/oofs-$a"
@@ -133,7 +143,7 @@ EOF
 
 echo "== the licences"
 L=$sdk/LICENSES
-mkdir -p "$L/oocc" "$L/oodos" "$L/oofs" "$L/ooe-6502" "$L/kit" "$L/card" "$L/sdk"
+mkdir -p "$L/oocc" "$L/oodos" "$L/oofs" "$L/ooe-6502" "$L/oogs" "$L/kit" "$L/card" "$L/sdk"
 cp "$here/LICENSE" "$L/sdk/LICENSE"
 cp "$here/TRADEMARKS.md" "$L/TRADEMARKS.md"
 cp "$src/oocc/LICENSE" "$L/oocc/LICENSE"
@@ -141,6 +151,7 @@ cp "$src/oocc/licenses/"* "$L/oocc/"
 rm -f "$L/oocc/SDCC-tests_LICENSE" "$L/oocc/LCC-tests_LICENSE"     # (test inputs, not shipped)
 cp "$src/oodos/LICENSE" "$L/oodos/LICENSE"
 cp "$src/oofs/LICENSE" "$L/oofs/LICENSE"
+cp "$src/oogs/LICENSE" "$L/oogs/LICENSE"
 cp "$src/ooe-6502/LICENSE" "$L/ooe-6502/LICENSE"
 cp "$src/ooe-6502/licenses/mos6502_LICENSE" "$src/ooe-6502/licenses/minimp3_LICENSE" \
    "$src/ooe-6502/licenses/gwbasic_LICENSE" "$L/ooe-6502/"
@@ -168,17 +179,24 @@ fi
 rm -f "$tmp"
 cp "$here/files/LICENSES.txt" "$L/README.txt"
 
-echo "== a check: a C program built, a font made, and a card with both, by the SDK itself"
+echo "== a check: C programs built (one with GS), a font made, and a card with them, by the SDK itself"
 cat > "$work/hello.c" << 'EOF'
 #include <stdio.h>
 #include <os.h>
 int main(void) { struct os_version v; v.len = sizeof v; printf("hello %u\n", os_version(&v)); return 0; }
 EOF
 "$sdk/bin/cl65" -t oodos -O -o "$work/HELLO.816" "$work/hello.c" os.lib
+cat > "$work/gshello.c" << 'EOF'
+#include <gs.h>
+int main(void) { return gs_init(GS_VERSION, 0) ? 1 : gs_shutdown(); }
+EOF
+"$sdk/bin/cl65" -t oodos -O -o "$work/GSHELLO.816" "$work/gshello.c" oogs.lib
 "$sdk/bin/oo2-font" --quiet "$src/oodos/oodos2/fonts/fixed/8x13.bdf" "$work/FIXED.PSF"
-python3 -I "$sdk/bin/oo2-mkcard" --command "HELLO=$work/HELLO.816" --put "FIXED.PSF=$work/FIXED.PSF" "$work/hello.img"
+python3 -I "$sdk/bin/oo2-mkcard" --command "HELLO=$work/HELLO.816" --command "GSHELLO=$work/GSHELLO.816" \
+    --put "FIXED.PSF=$work/FIXED.PSF" "$work/hello.img"
 python3 -I "$sdk/bin/oo2-mkcard" --base "$work/hello.img" --get "SYSTEM.OOF=$work/hello.oof"
 "$sdk/bin/oofs" "$work/hello.oof" ls System/Commands | grep -q HELLO
+"$sdk/bin/oofs" "$work/hello.oof" ls System/Commands | grep -q GSHELLO
 "$sdk/bin/oofs" "$work/hello.oof" ls / | grep -q FIXED.PSF
 
 echo "== the archive"

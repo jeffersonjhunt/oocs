@@ -2,7 +2,7 @@
 """oo2-test: run an OO-2 card headless in the command-line emulator, by a script: keys typed (on the USB keyboard
 or COM1), the mouse, text waited for, and the screen checked.
 
-    oo2-test [--timeout SECONDS] [--transcript FILE] [--keep] CARD.img SCRIPT
+    oo2-test [--timeout SECONDS] [--screen-limit MS] [--transcript FILE] [--keep] CARD.img SCRIPT
 
 The machine boots a copy of CARD (the card isn't changed) as fast as this computer can run it, driven through the
 emulator's debugger. SCRIPT is one step a line, done in order:
@@ -19,6 +19,8 @@ emulator's debugger. SCRIPT is one step a line, done in order:
     screen-has ROW COL TEXT  the text layer shows TEXT at ROW, COL (from 0: 30 rows of 80 at 640 x 480, 37 of 100 at
                              800 x 600)
     screen-shows TEXT        the text layer shows TEXT somewhere, within one row
+    wait-screen TEXT         run until the text layer shows TEXT somewhere, within one row, looking every 20 ms of
+                             machine time; it fails when --screen-limit's machine time (10 s) has passed (SDK 0.4)
     cell ROW COL HEX         the text cell at ROW, COL has attribute AA (two hex digits), or code and attribute CCAA
     pixel X Y RGB            the screen's pixel at X, Y (from 0, in the screen's mode: 640 x 480 or 800 x 600) is
                              colour RGB: three hex digits, as $0RGB
@@ -34,7 +36,8 @@ console's, unless a program holds the display with a text layer of its own.
 
 From OODOS 2.13 COM1 is a terminal of its own: it no longer shows what a program on the screen prints, nor the
 screen's shell prompt. A program started on the screen (usb NAME\r) that a test waits on says its lines to COM1 as
-ESC _ strings too, which the screen never shows (the starter's say() does); or the test sleeps and checks the screen.
+ESC _ strings too, which the screen never shows (the starter's say() does); or the test waits on the screen
+(wait-screen).
 
 pixel and screen read the video card's last finished frame. A change to a layer, the palette or a surface shows only
 in a frame begun after the next vertical blank, so a step that reads pixels just after a change can see the screen
@@ -42,7 +45,8 @@ as it was. Run the machine about 100 ms after a change (sleep 100) before a pixe
 
 The exit status is 0 when every step passed, 1 when one failed (the step, why, and the end of the transcript are
 printed), 2 for a usage error. --timeout (default 60 s of this computer's time) bounds each step that runs the
-machine. --transcript writes all the emulator printed to FILE; --keep keeps the card's copy and the screens, their
+machine; --screen-limit (default 10000 ms of the OO-2's time, not this computer's) bounds each wait-screen.
+--transcript writes all the emulator printed to FILE; --keep keeps the card's copy and the screens, their
 folder printed. Python 3.9 or later, its standard library only.
 """
 
@@ -58,8 +62,9 @@ import time
 HERE = os.path.dirname(os.path.realpath(__file__))
 SDK = os.path.dirname(HERE)
 PROMPT = b"debug> "
-STEPS = ("wait", "fail", "sleep", "key", "usb", "type", "mouse", "screen-has", "screen-shows", "cell", "pixel",
-         "screen")
+STEPS = ("wait", "fail", "sleep", "key", "usb", "type", "mouse", "screen-has", "screen-shows", "wait-screen", "cell",
+         "pixel", "screen")
+LOOK_MS = 20                            # wait-screen looks at the screen this often, in the machine's milliseconds
 
 
 class Failed(Exception):
@@ -235,6 +240,17 @@ def ppm_pixel(path, x, y):
     return data[o], data[o + 1], data[o + 2]
 
 
+def screen_shows(m, path, text):
+    """Whether the text layer shows TEXT within one row now (no text layer: no)."""
+    if os.path.exists(path):
+        os.remove(path)
+    m.command("text " + path)
+    if not os.path.exists(path):
+        return False
+    chars, _ = text_dump(path)
+    return any(text in row for row in chars)
+
+
 def run_step(m, tmp, word, rest, state):
     if word == "wait":
         want = unescape(rest)
@@ -266,6 +282,16 @@ def run_step(m, tmp, word, rest, state):
         chars, _ = text_dump(path)
         if not any(rest in row for row in chars):
             raise Failed("not on the screen")
+    elif word == "wait-screen":
+        # Machine time only: the step runs the machine LOOK_MS at a time and counts what it ran, never this
+        # computer's clock (each command is still bounded by --timeout, as every step is).
+        path = os.path.join(tmp, "wait-screen.txt")
+        ran = 0
+        while not screen_shows(m, path, rest):
+            if ran >= state["screen_limit"]:
+                raise Failed(f"not on the screen after {ran} ms of machine time")
+            m.command("wait %d" % LOOK_MS)
+            ran += LOOK_MS
     elif word in ("screen-has", "cell"):
         state["shots"] += 1
         path = os.path.join(tmp, "text%d.txt" % state["shots"])
@@ -300,6 +326,8 @@ def run_step(m, tmp, word, rest, state):
 def main(argv):
     ap = argparse.ArgumentParser(prog="oo2-test", description="an OO-2 card run headless, by a script")
     ap.add_argument("--timeout", type=float, default=60.0, help="seconds for each step that runs (default 60)")
+    ap.add_argument("--screen-limit", type=int, default=10000, metavar="MS",
+                    help="machine milliseconds each wait-screen may run (default 10000)")
     ap.add_argument("--transcript", help="write what the emulator printed here")
     ap.add_argument("--keep", action="store_true", help="keep the card's copy and the screens")
     ap.add_argument("card")
@@ -324,7 +352,7 @@ def main(argv):
     m = None
     try:
         m = Machine(args, a.timeout)
-        state = {"com1": len(m.out), "shots": 0}
+        state = {"com1": len(m.out), "shots": 0, "screen_limit": a.screen_limit}
         for no, word, rest in steps:
             if word == "fail":
                 continue

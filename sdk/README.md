@@ -6,19 +6,21 @@ The scripts that build the OO-2 SDK: one archive per platform, `oo2-sdk-<version
 
 ## What it is built from
 
-[`pins`](pins) names everything: the SDK's version, a commit on the `main` of each of oocc, oodos, oofs and
-ooe-6502, the kit (`oo2/0.12`, from ooe-6502), and the released OODOS card by its URL and both sha256s. The sources
+[`pins`](pins) names everything: the SDK's version, a commit on the `main` of each of oocc, oodos, oofs, ooe-6502
+and oogs, the kit (`oo2/0.15`, from ooe-6502), and the released OODOS card by its URL and both sha256s. The sources
 are taken by `git archive` at each pin, never from a checkout. The card is fetched and checked against both sums;
-the assets site's `latest.json` is read only to say whether a newer card is out.
+the assets site's `latest.json` is read only to note that it names another card: a newer one out, or an older one
+while the pinned card is released but not yet published. It never stops the build.
 
 | In the archive | From |
 |---|---|
 | `bin/cc65`, `ca65`, `ld65`, `cl65`, `ar65`, `od65`; `include/`, `asminc/`, `lib/`, `cfg/` | oocc: `make bin`, `make lib` |
 | `include/os.h`, `asminc/os.inc`, `lib/os.lib` | oodos: `oodos2/include`, and `oodos2/lib`'s `make oslib` by that oocc |
 | `share/oo2/tools/mkcard.py`, `oo2font.py` | oodos: `tools/mkcard.py`, `tools/oo2font.py` |
+| `lib/oogs.lib`, `include/gs.h`, `include/gs/*.h` | oogs: its Makefile's `all`, by that oocc (`OOCC`) |
 | `bin/mkfs.oofs`, `oofs`, `fsck.oofs` | oofs: its `build/rel` tools |
 | `bin/ooe-emulator` | ooe-6502: `apps/emu`'s `emulator`, a Release build |
-| `share/oo2/kit/oo2/0.12/` | ooe-6502: the kit's folder as committed |
+| `share/oo2/kit/oo2/0.15/` | ooe-6502: the kit's folder as committed |
 | `share/oo2/card/` | the assets site: the pinned card, unzipped, and its sha256 |
 | `bin/oo2-mkcard`, `oo2-run`, `oo2-test`, `oo2-font`, `README.txt` | here: [`files/`](files/) |
 | `LICENSES/` | each part's licence and notices ([`files/LICENSES.txt`](files/LICENSES.txt) lists them) |
@@ -39,11 +41,12 @@ ROM and the emulator's video card, and `LICENSES/ooe-6502/TRADEMARKS.md` says it
 
 Both stage the sources (`stage.sh`) from the repositories beside this checkout (`REPOS`, or `OOCC_REPO` and the
 rest; a missing one is cloned from GitHub), then run `make-sdk.sh` on the platform. The archives go to `build/sdk`
-unless `--out` says otherwise. `make-sdk.sh` ends by building a C program, making a font and putting both on a card with the SDK it made.
+unless `--out` says otherwise. `make-sdk.sh` ends by building two C programs (one linked with OOGS), making a font
+and putting them on a card with the SDK it made.
 
 ## A new version
 
 Move the pins (each to a commit on its repository's `main`, merged first), raise `SDK_VERSION`, build every
-platform, and check each archive on a clean machine by the guide: the starter's `make test`. Publishing goes by
+platform, and check each archive on a clean machine by the guide: the starter's and gs-hello's `make test`. Publishing goes by
 [docs/releases.md](../docs/releases.md)'s rules: to the assets site with a `.sha256` beside each archive, fetched
 back and checked, on the owner's word.
