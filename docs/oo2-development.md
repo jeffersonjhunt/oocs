@@ -5,7 +5,8 @@ put on a card, run in the emulator and tested automatically. You write in C. Ass
 need the speed.
 
 Everything comes in one download, the **OO-2 SDK**: the C compiler, OODOS's headers and libraries, the file system's
-tools, the emulator with the machine's kit, the released OODOS card, and four small tools that tie them together.
+tools, the emulator with the machine's kit, the released OODOS card, OOGS (the library for games), and four small
+tools that tie them together.
 You don't install a compiler, and you don't build anything from source.
 
 ## 1. What you need
@@ -37,7 +38,7 @@ There is one archive for each platform: `linux-x86_64`, `linux-arm64` and `macos
 beside it. Download both, check the sum, and unpack the archive wherever you like:
 
 ```
-V=0.3.0
+V=0.4.0
 P=linux-x86_64                       # or linux-arm64, or macos-universal
 U=https://assets.oneoffendeavors.com/oo-2/sdk/$V
 curl -fLO $U/oo2-sdk-$V-$P.tar.gz
@@ -51,7 +52,26 @@ Put the `export` line in your shell's profile, or give `OO2SDK=...` to make each
 above. A Mac marks a file a browser downloads, and then won't run the SDK's tools; if that happens, clear the mark
 with `xattr -dr com.apple.quarantine $OO2SDK`.
 
-**What's new in 0.3.0.** Its card is OODOS 2.13, and its compiler oocc 1.10. What you will notice:
+**What's new in 0.4.0.** Its card is OODOS 2.14, its compiler oocc 1.11, its kit `oo2/0.15`, and it carries
+OOGS. What you will notice:
+
+- **OOGS, One Off Graphics & Sound**, the OO-2's library for games: `#include <gs.h>` and `oogs.lib` (section 6).
+  This first version has the display and its frame buffers, surfaces, transfers, input and timing, draw lists,
+  sprites, tiles, fonts and text. [examples/gs-hello](../examples/gs-hello) is the smallest program that uses it.
+- **`oo2-test`'s `wait-screen TEXT`** runs the machine until the screen shows `TEXT`, counting the machine's time, not
+  your computer's (section 9). The starter's test waits on the screen with it, where it slept before.
+- **`usb TEXT` types exactly as written**, whatever Caps Lock is: a `key capslock` before it is no longer needed.
+- **OODOS 2.14:** a program's own path and an environment (`PROC_PATH`, `PROC_ENVGET` and the rest), rectangles to
+  and from the screen by DMA (`VID_WRITE`, `VID_READ`), surfaces in one 64 KB bank (`VSF_BANK`), sixel pictures on
+  the terminals and `VIEW` to show them, and the OO-AP math card for programs. Its
+  [CHANGELOG](https://github.com/jeffersonjhunt/oodos/blob/main/CHANGELOG.md) has the whole list.
+- **oocc 1.11:** `<sixel.h>` writes sixel images and `<ooap.h>` reaches the OO-AP, both in `oodos.lib`;
+  `--opt-off` names optimizer steps to turn off; a volatile object read through a narrowing cast is read whole.
+  A link config of your own that links the Objective-C preview's runtime needs new lines (oocc's CHANGELOG).
+- **The kit `oo2/0.15`** has the video card's firmware 1.1, with bitmap 256's 320-pixel WIDE mode and surfaces at a
+  bank's start, which OOGS and OODOS 2.14 use, and the USB card's firmware 1.2.
+
+**What was new in 0.3.0.** Its card is OODOS 2.13, and its compiler oocc 1.10. What you will notice:
 
 - **COM1 is a terminal of its own** (from OODOS 2.13): the screen with the USB keyboard is one terminal and COM1
   another, each with its own shell. What a program prints goes to its own terminal, so a program started on the
@@ -89,6 +109,7 @@ from. In short:
 | In the SDK | What it is |
 |---|---|
 | `bin/cl65`, `cc65`, `ca65`, `ld65`, `ar65`, `od65` | oocc, the One Off C Compiler, with its assembler and linker |
+| `include/gs.h`, `lib/oogs.lib` | OOGS, the library for games: display, surfaces, input, draw lists, sprites, tiles, text |
 | `include/`, `asminc/`, `lib/`, `cfg/` | the headers, the libraries and the link configs, found by the tools without any setting |
 | `bin/oo2-mkcard` | puts your programs on a copy of the OODOS card |
 | `bin/oo2-run` | boots a card in the command-line emulator |
@@ -136,7 +157,8 @@ parts it uses.
 | [oo-2](https://github.com/jeffersonjhunt/oo-2) | The machine: its hardware design, `hw/design.md`, the book behind the video and sound cards. |
 | [ooe-6502](https://github.com/jeffersonjhunt/ooe-6502) | The emulator: its README's "Bring-up tools" (the debugger), and the Mac app's README. |
 | [oofs](https://github.com/jeffersonjhunt/oofs) | OOFS, the file system on the card, and its tools. |
-| [oocs](https://github.com/jeffersonjhunt/oocs) | How the parts fit: this guide and the starter program in `examples/starter`. |
+| [oogs](https://github.com/jeffersonjhunt/oogs) | OOGS, the library for games: [docs/reference.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/reference.md) (the display, surfaces, transfers, input and timing) and [docs/drawing.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/drawing.md) (draw lists, sprites, tiles, fonts and text). |
+| [oocs](https://github.com/jeffersonjhunt/oocs) | How the parts fit: this guide, the starter program in `examples/starter`, and the smallest OOGS program in `examples/gs-hello`. |
 
 ## 5. Your program's repository
 
@@ -148,7 +170,9 @@ curl -fL https://github.com/jeffersonjhunt/oocs/archive/refs/heads/main.tar.gz |
 cd starter && make test
 ```
 
-Copy the folder, rename it, and change `NAME` in its Makefile. It is laid out like this:
+Copy the folder, rename it, and change `NAME` in its Makefile. For a game, start from
+[examples/gs-hello](../examples/gs-hello) instead, laid out the same way: it links OOGS. The starter is laid out like
+this:
 
 ```
 starter/
@@ -202,6 +226,34 @@ $OO2SDK/bin/cl65 -t oodos -O -m build/PROG.map -Ln build/PROG.lbl -o build/PROG.
 - **`-m` and `-Ln`** write the map and the labels, for debugging (section 10). Add `-g` to have static functions'
   names among the labels too.
 - **Warnings:** treat them as errors. They are almost always real on this target.
+
+**Graphics and sound with OOGS.** OOGS (One Off Graphics & Sound) is the library for games, in the SDK: include
+`<gs.h>`, which brings each of its parts, and name `oogs.lib` on the link line after your sources, as `os.lib` is
+named (or give its path, `$OO2SDK/lib/oogs.lib`). The two can be used together.
+
+```
+$OO2SDK/bin/cl65 -t oodos -O -o build/GAME.816 src/*.c oogs.lib
+```
+
+```c
+#include <gs.h>
+
+gs_init(GS_VERSION, 0);                 /* first: refused if this GS isn't the one the program was built for */
+gsd_mode(640, 480);                     /* the display */
+gsd_buffers(2, 0, 0, GS_I8);            /* front and back buffers, the screen's size */
+gsl_begin(0);                           /* a draw list into the back buffer */
+gsl_clear(0);
+gsl_fill(200, 160, 240, 120, 1);
+gsl_text(284, 300, 0, 2, 0, GSL_TRANSP, "Hello, GS");
+gsl_submit(GSL_WAIT);
+gsd_flip();                             /* shown at the next vertical blank */
+gs_shutdown();                          /* everything given back */
+```
+
+Each call returns 0 or an error. [examples/gs-hello](../examples/gs-hello) is this as a whole program with its test;
+OOGS's [docs/reference.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/reference.md) and [docs/drawing.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/drawing.md)
+describe every call. OOGS's code links into the `LIBCODE` segment beside the C library's, as `cl65 -t oodos`'s config
+places it.
 
 **Assembly.** Put a `.s` file among the sources: `cl65 -t oodos` assembles it with ca65 and links it with the C.
 Follow oocc's calling convention ([spec/abi-65816.md](https://github.com/jeffersonjhunt/oocc/blob/main/spec/abi-65816.md)),
@@ -327,9 +379,8 @@ pixel 344 248 FC2
 pixel 324 248 024
 key esc
 wait starter: ended at 164,116 after 1 beep
-sleep 100
-screen-shows starter: ended at 164,116 after 1 beep
-screen-shows SYSTEM:/> 
+wait-screen starter: ended at 164,116 after 1 beep
+wait-screen SYSTEM:/> 
 ```
 
 | Step | What it does |
@@ -343,6 +394,7 @@ screen-shows SYSTEM:/>
 | `mouse ARGS` | the USB mouse: `move DX DY`, `to X Y`, `click`, `down`, `up`, `wheel N` |
 | `screen-has ROW COL TEXT` | the text screen shows `TEXT` at that row and column (from 0: 30 rows of 80 at 640 x 480, 37 of 100 at 800 x 600) |
 | `screen-shows TEXT` | the text screen shows `TEXT` somewhere |
+| `wait-screen TEXT` | runs until the text screen shows `TEXT` somewhere, looking every 20 ms of the machine's time; fails after 10 s of it (`--screen-limit MS`) (from SDK 0.4) |
 | `cell ROW COL HEX` | that cell's attribute (`AA`), or its character and attribute (`CCAA`) |
 | `pixel X Y RGB` | the screen's pixel at `X`, `Y` (from 0, in the screen's mode) is that colour, as the palette writes it (`$0RGB`), in the last finished frame |
 | `screen FILE` | saves the screen, the last finished frame, as a picture (PPM), to look at |
@@ -366,15 +418,16 @@ takes the display or reads input events must be started with `usb`.
 **What COM1 sees.** From OODOS 2.13 COM1 is a terminal of its own, and `wait` and `fail` read only COM1: OODOS's own
 messages, COM1's shell and the programs started there, and every program's `ESC _` strings. What a program started
 on the screen prints, and the screen's shell prompt, don't reach it. So a program a test waits on says its lines as
-`ESC _` strings too, which the screen never shows (the Programmer's Guide's [`CON_WRITE`]({FR}#os-0103), its escape
+`ESC _` strings too, which the screen never shows (the Programmer's Guide's [`CON_WRITE`](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/03-function-reference.md#os-0103), its escape
 codes); the starter's `say()` prints each line on the screen and again for COM1:
 
 ```c
 printf("%s\n\033_%s\r\n\033\\", line, line);
 ```
 
-To check what the screen's terminal shows after a program ends, `sleep` and then `screen-shows`, as the starter's
-test does for its last line and the prompt.
+To wait for what the screen's terminal shows, after a program ends for instance, use `wait-screen`, as the
+starter's test does for its last line and the prompt. It counts the machine's time, so it waits as long however
+fast your computer runs the test.
 
 **The screen.** The text checks read whichever layer is in text mode: the console's, or a program's own text layer.
 `pixel` reads the picture itself, sprites and bitmaps included.

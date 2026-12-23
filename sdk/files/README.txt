@@ -13,10 +13,11 @@ What is here
   bin/cl65, cc65, ca65, ld65, ar65, od65
                     oocc, the One Off C Compiler: compiler, assembler, linker, librarian, object dumper.
                     `cl65 -t oodos -O -o PROG.816 prog.c os.lib` builds an OODOS program.
-  include/          the C headers: the C library's, <oodos.h> (oocc's) and <os.h> (OODOS's own calls)
+  include/          the C headers: the C library's, <oodos.h> (oocc's), <os.h> (OODOS's own calls) and <gs.h>
+                    with gs/ (OOGS, One Off Graphics & Sound: the library for games)
   asminc/           the assembler's includes, with os.inc (OODOS's calls, for ca65)
   lib/              the libraries: oodos.lib (the C library and start-up for OODOS programs), os.lib (os.h's
-                    calls), and oocc's others
+                    calls), oogs.lib (gs.h's calls), and oocc's others
   cfg/              the link configs: oodos.cfg (cl65 -t oodos), oodos-bank.cfg (--bank-align)
   bin/mkfs.oofs, oofs, fsck.oofs
                     OOFS's tools: make a volume, copy files on and off it, check it
@@ -46,7 +47,9 @@ needed but make and a shell.
     $OO2SDK/bin/oo2-run hello.img          (HELLO at the SYSTEM:/> prompt; Ctrl-] then q to quit)
 
 Include OODOS's header as <os.h>, with angle brackets: cc65 looks for "os.h" only beside your sources and in -I
-folders.
+folders. A program that uses OOGS includes <gs.h> and names oogs.lib after its sources:
+
+    $OO2SDK/bin/cl65 -t oodos -O -o GAME.816 game.c oogs.lib
 
 Licences
 --------

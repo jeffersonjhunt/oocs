@@ -5,10 +5,10 @@
 #
 #   sdk/stage.sh STAGE
 #
-# STAGE gets src/oocc, src/oodos, src/oofs and src/ooe-6502, card/oodos2-<v>.img, sdk/ (this folder, with oocs's
+# STAGE gets src/oocc, src/oodos, src/oofs, src/ooe-6502 and src/oogs, card/oodos2-<v>.img, sdk/ (this folder, with oocs's
 # TRADEMARKS.md) and PINS (the pins, with each commit's date and subject). The repositories are read from REPOS
 # (default: the folder holding this oocs checkout's main repository), or each from its own variable: OOCC_REPO,
-# OODOS_REPO, OOFS_REPO, OOE6502_REPO.
+# OODOS_REPO, OOFS_REPO, OOE6502_REPO, OOGS_REPO.
 # A repository that isn't there is cloned, bare, from GitHub into the cache. Each pin must be on its repository's
 # main (origin/main where there is one). Downloads are cached in ${XDG_CACHE_HOME:-~/.cache}/oocs/sdk.
 set -eu
@@ -53,9 +53,11 @@ repo oocc "$OOCC_PIN" "${OOCC_REPO:-$REPOS/oocc}"
 repo oodos "$OODOS_PIN" "${OODOS_REPO:-$REPOS/oodos}"
 repo oofs "$OOFS_PIN" "${OOFS_REPO:-$REPOS/oofs}"
 repo ooe-6502 "$OOE6502_PIN" "${OOE6502_REPO:-$REPOS/ooe-6502}"
+repo oogs "$OOGS_PIN" "${OOGS_REPO:-$REPOS/oogs}"
 [ -f "$stage/src/ooe-6502/$KIT/MANIFEST" ] || { echo "stage: ooe-6502 has no kit $KIT" >&2; exit 1; }
 
-# The card: the pinned one, checked by both sums. latest.json is read only to say whether a newer card is out.
+# The card: the pinned one, checked by both sums. latest.json is read only to say that it names another card (a
+# newer one out, or an older one while the pin's is released but not yet published); it never stops the build.
 sum() { if command -v sha256sum > /dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 gz=$cache/$(basename "$CARD_URL")
 if [ ! -f "$gz" ] || [ "$(sum "$gz")" != "$CARD_GZ_SHA256" ]; then
@@ -70,7 +72,7 @@ latest=$(curl -fsSL "$CARD_LATEST" 2>/dev/null | tr -d ' \n' | sed -n 's/.*"vers
 if [ -z "$latest" ]; then
     echo "stage: couldn't read $CARD_LATEST; building with the pinned card, OODOS $CARD_VERSION" >&2
 elif [ "$latest" != "$CARD_VERSION" ]; then
-    echo "stage: note: latest.json names OODOS $latest; the pin is $CARD_VERSION" >&2
+    echo "stage: note: latest.json names OODOS $latest; the pin is $CARD_VERSION, built with" >&2
 fi
 printf '%-9s %s  %s\n' card "$CARD_IMG_SHA256" "OODOS $CARD_VERSION, $(basename "$img") (kit $KIT)" >> "$stage/PINS"
 
