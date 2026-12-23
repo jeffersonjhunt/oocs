@@ -74,3 +74,6 @@ machine's as last fetched (a check that fetches says so and goes on). `G=~/works
   ```
 
   then, from the worktree: `$G/gate.sh --host NAME --sync ~/.cache/oocs/fixtures LOG tools/check.sh changed`.
+
+The container's `/tmp` goes with it: a check that keeps its step logs there (ooe-6502's `CHECK_LOGS`) loses them
+when it ends. To keep them, set the folder under `$HOME` in CMD; it stays in the host's root folder.
