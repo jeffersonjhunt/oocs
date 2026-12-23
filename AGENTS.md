@@ -51,6 +51,10 @@ agent accounts, briefing and verifying builders, acceptance first, pins). What f
 - **One gate per branch**, at its end (oodos and ooe-6502: `tools/check.sh changed`; elsewhere the repo's
   AGENTS.md names its gate), run through this repo's `tools/gate.sh`, which holds the machine's gate lock: one gate
   at a time. The full check runs for a release, once.
+- **Heavy runs go to a host by default** (oocs#37): oodos's identity, fuzz and ledger runs and its gate, oobasic's
+  `make test-oo2`, and ooe-6502's e2e and checks, through `tools/gate.sh --host NAME`, which copies the
+  worktree there and runs in this session's image under that host's own lock ([tools/README.md](tools/README.md)
+  has the patterns). The hosts are a local setting, never named in a repo.
 - **No wall-clock time in a test, gate, bench or profile** (the owner, 2026-12-18). Compare content, never file
   dates, and never check that a clock was set. Tools that stamp a time follow `SOURCE_DATE_EPOCH`, which `tools/gate.sh`
   sets to the fixed test time; a test about dates sets its own clock and says so in its name. When a result varies
