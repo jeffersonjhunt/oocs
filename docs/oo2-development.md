@@ -508,6 +508,31 @@ vd.sprimg = images;                     /* a surface of yours, from vid_alloc */
 vid_display(&vd);
 ```
 
+### Moving data: it's DMA
+
+On the OO-2 the big moves of data are DMA's, not the CPU's: files, loads onto the cards, and rectangles of the
+screen. A program asks with one call, and doesn't copy the bytes itself.
+
+- **Files, both ways.** [`FS_READ`](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/03-function-reference.md#os-0306)
+  and [`FS_WRITE`](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/03-function-reference.md#os-0307)
+  move a file's bytes by DMA, between the card, OODOS's sector cache and your buffer; the CPU copies only a 512-byte
+  sector that the call starts or ends part way into. The buffer is any of your program's memory, up to 65,535 bytes
+  a call within one bank. In C, `fs_read` and `fs_write` (`<os.h>`) are those calls on your buffer, and so are
+  `read()` and `write()`, up to 32,767 bytes a call (their result is an `int`, 16 bits: a larger count comes back
+  negative, so use `fs_read` for more). **`fread()` and `fwrite()` aren't:** a stream reads and writes through its
+  own 2 KB buffer and the CPU copies between that and yours, so for a big load use `fs_read` or `read()`. The
+  Programmer's Guide's [chapter 5, "How a read and a write move"](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/05-files.md#how-a-read-and-a-write-move)
+  has the details and a measurement.
+- **Files straight onto a card.** [`VID_FLOAD`](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/03-function-reference.md#os-100d)
+  loads an open file into a surface, and [`SND_FLOAD`](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/03-function-reference.md#os-1106)
+  into one of the sound card's loads: OODOS reads it a piece at a time and moves each piece to the card by DMA, so
+  the file never needs room in your program.
+- **Rectangles to and from the screen.** [`VID_WRITE`](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/03-function-reference.md#os-1010)
+  puts a rectangle of your memory into a surface, and [`VID_READ`](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/03-function-reference.md#os-1011)
+  takes one back, both by DMA ([chapter 8, "Rectangles from memory"](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/08-video.md#rectangles-from-memory)).
+
+OOGS's guide covers the game calls built over these (oogs issue 7, in progress).
+
 oodos's own test programs, in [test/oo2/progs](https://github.com/jeffersonjhunt/oodos/tree/main/test/oo2/progs),
 are working examples of each group: `vidt.c` for video, `sndt.c` for sound, `devt.c` for input and timers,
 `fstest.c` for files.
