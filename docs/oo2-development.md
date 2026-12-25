@@ -38,7 +38,7 @@ There is one archive for each platform: `linux-x86_64`, `linux-arm64` and `macos
 beside it. Download both, check the sum, and unpack the archive wherever you like:
 
 ```
-V=0.4.0
+V=0.5.0
 P=linux-x86_64                       # or linux-arm64, or macos-universal
 U=https://assets.oneoffendeavors.com/oo-2/sdk/$V
 curl -fLO $U/oo2-sdk-$V-$P.tar.gz
@@ -52,7 +52,23 @@ Put the `export` line in your shell's profile, or give `OO2SDK=...` to make each
 above. A Mac marks a file a browser downloads, and then won't run the SDK's tools; if that happens, clear the mark
 with `xattr -dr com.apple.quarantine $OO2SDK`.
 
-**What's new in 0.4.0.** Its card is OODOS 2.14, its compiler oocc 1.11, its kit `oo2/0.15`, and it carries
+**What's new in 0.5.0.** Its card is still OODOS 2.14 and its kit `oo2/0.15`; its compiler is oocc 1.12, and its
+OOGS has transfers and sound. What you will notice:
+
+- **OOGS's DMA transfers** (G3): `gst_upload` and `gst_download` move a rectangle between your memory and a surface by
+  DMA (where it pays; `gst_path` chooses), and `gst_fload` and `gst_fload_path` load a surface straight from a file
+  on the card to the video card, so a picture never needs room in your program. [examples/gs-hello](../examples/gs-hello) now loads its picture that
+  way. OOGS's [docs/transfers.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/transfers.md) says which to use when.
+- **OOGS's sound** (G4): `gsn_open` takes the sound card; effects (`gsn_sample_load`, `gsn_play`), music (MOD files,
+  .sid tunes and note blocks: `gsn_music_load`, `gsn_music_play`) and streams for speech and long music
+  (`gsn_stream_open`, `gsn_stream_feed`), each loaded by DMA, from memory or straight from a file (`gsn_*_fload`,
+  `gsn_stream_ffeed`). OOGS's [docs/sound.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/sound.md) has each call. The SDK's examples make no sound: OOGS's
+  own tests check it.
+- **oocc 1.12:** `-O2` (counted loops unrolled by two), `-O1` and `-Os`, and `#pragma optimize`'s levels; `argv[0]`
+  as the program's full path, `getenv`, `setenv` and `unsetenv`, and `spawnvp` looking in `PATH`, under OODOS 2.14.
+  Its [CHANGELOG](https://github.com/jeffersonjhunt/oocc/blob/main/CHANGELOG.md) has the whole list.
+
+**What was new in 0.4.0.** Its card is OODOS 2.14, its compiler oocc 1.11, its kit `oo2/0.15`, and it carries
 OOGS. What you will notice:
 
 - **OOGS, One Off Graphics & Sound**, the OO-2's library for games: `#include <gs.h>` and `oogs.lib` (section 6).
@@ -109,7 +125,7 @@ from. In short:
 | In the SDK | What it is |
 |---|---|
 | `bin/cl65`, `cc65`, `ca65`, `ld65`, `ar65`, `od65` | oocc, the One Off C Compiler, with its assembler and linker |
-| `include/gs.h`, `lib/oogs.lib` | OOGS, the library for games: display, surfaces, input, draw lists, sprites, tiles, text |
+| `include/gs.h`, `lib/oogs.lib` | OOGS, the library for games: display, surfaces, input, draw lists, sprites, tiles, text, DMA transfers (from memory and files), sound |
 | `include/`, `asminc/`, `lib/`, `cfg/` | the headers, the libraries and the link configs, found by the tools without any setting |
 | `bin/oo2-mkcard` | puts your programs on a copy of the OODOS card |
 | `bin/oo2-run` | boots a card in the command-line emulator |
@@ -157,7 +173,7 @@ parts it uses.
 | [oo-2](https://github.com/jeffersonjhunt/oo-2) | The machine: its hardware design, `hw/design.md`, the book behind the video and sound cards. |
 | [ooe-6502](https://github.com/jeffersonjhunt/ooe-6502) | The emulator: its README's "Bring-up tools" (the debugger), and the Mac app's README. |
 | [oofs](https://github.com/jeffersonjhunt/oofs) | OOFS, the file system on the card, and its tools. |
-| [oogs](https://github.com/jeffersonjhunt/oogs) | OOGS, the library for games: [docs/reference.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/reference.md) (the display, surfaces, transfers, input and timing) and [docs/drawing.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/drawing.md) (draw lists, sprites, tiles, fonts and text). |
+| [oogs](https://github.com/jeffersonjhunt/oogs) | OOGS, the library for games: [docs/reference.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/reference.md) (the display, surfaces, input and timing), [docs/drawing.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/drawing.md) (draw lists, sprites, tiles, fonts and text), [docs/transfers.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/transfers.md) (DMA, from memory and straight from files: `gst_upload`, `gst_download`, `gst_fload`) and [docs/sound.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/sound.md) (effects, music and streams: `gsn_`). |
 | [oocs](https://github.com/jeffersonjhunt/oocs) | How the parts fit: this guide, the starter program in `examples/starter`, and the smallest OOGS program in `examples/gs-hello`. |
 
 ## 5. Your program's repository
@@ -250,9 +266,26 @@ gsd_flip();                             /* shown at the next vertical blank */
 gs_shutdown();                          /* everything given back */
 ```
 
-Each call returns 0 or an error. [examples/gs-hello](../examples/gs-hello) is this as a whole program with its test;
-OOGS's [docs/reference.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/reference.md) and [docs/drawing.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/drawing.md)
-describe every call. OOGS's code links into the `LIBCODE` segment beside the C library's, as `cl65 -t oodos`'s config
+Each call returns 0 or an error. [examples/gs-hello](../examples/gs-hello) is this as a whole program with its test,
+and loads a picture from a file as well. OOGS's [docs/reference.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/reference.md) and
+[docs/drawing.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/drawing.md) describe the calls above.
+
+- **Transfers** (`gst_`, [docs/transfers.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/transfers.md)): `gst_upload` and `gst_download`, a rectangle between your
+  memory and a surface, by DMA where it pays (`gst_path`); `gst_fload` and `gst_fload_path`, a file on the card
+  straight into a surface:
+
+  ```c
+  gss_surface *title;
+  uint32_t n;
+  gss_alloc(640, 480, GS_I8, 0, &title);
+  gst_fload_path(title, "GAME:/TITLE.I8", 0, 0, 0, &n);   /* the whole file, its rows top first, a byte a pixel */
+  ```
+- **Sound** (`gsn_`, [docs/sound.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/sound.md)): `gsn_open` takes the card; samples for effects
+  (`gsn_sample_load` or `_fload`, then `gsn_play`), music (`gsn_music_load` or `_fload`, `gsn_music_play`) and
+  streams (`gsn_stream_open`, then `gsn_stream_feed` or `_ffeed` as `gsn_stream_need` asks), every load by DMA.
+  The SDK's examples make no sound: OOGS's own tests check it.
+
+OOGS's code links into the `LIBCODE` segment beside the C library's, as `cl65 -t oodos`'s config
 places it.
 
 **Assembly.** Put a `.s` file among the sources: `cl65 -t oodos` assembles it with ca65 and links it with the C.
@@ -531,7 +564,7 @@ screen. A program asks with one call, and doesn't copy the bytes itself.
   puts a rectangle of your memory into a surface, and [`VID_READ`](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/03-function-reference.md#os-1011)
   takes one back, both by DMA ([chapter 8, "Rectangles from memory"](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/08-video.md#rectangles-from-memory)).
 
-OOGS's guide covers the game calls built over these (oogs issue 7, in progress).
+OOGS's calls over these are `gst_upload`, `gst_download` and `gst_fload` ([docs/transfers.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/transfers.md)) and its sound loads ([docs/sound.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/sound.md)).
 
 oodos's own test programs, in [test/oo2/progs](https://github.com/jeffersonjhunt/oodos/tree/main/test/oo2/progs),
 are working examples of each group: `vidt.c` for video, `sndt.c` for sound, `devt.c` for input and timers,

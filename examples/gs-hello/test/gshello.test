@@ -7,8 +7,11 @@ wait gshello: drawn
 sleep 100
 # the background, the rectangle's inside and its outline (gshello.c's colours, as $0RGB)
 pixel 100 100 024
-pixel 320 200 FC2
+pixel 220 200 FC2
 pixel 196 200 FFF
+# the picture loaded from SYSTEM:/GSHELLO/BADGE.I8, at 288, 176: its top half and its bottom half
+pixel 320 190 C2F
+pixel 320 230 FFF
 key x
 wait gshello: ended
 # the console's screen is back, with the program's last line on it
