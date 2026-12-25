@@ -38,7 +38,7 @@ There is one archive for each platform: `linux-x86_64`, `linux-arm64` and `macos
 beside it. Download both, check the sum, and unpack the archive wherever you like:
 
 ```
-V=0.5.0
+V=0.6.0
 P=linux-x86_64                       # or linux-arm64, or macos-universal
 U=https://assets.oneoffendeavors.com/oo-2/sdk/$V
 curl -fLO $U/oo2-sdk-$V-$P.tar.gz
@@ -52,7 +52,26 @@ Put the `export` line in your shell's profile, or give `OO2SDK=...` to make each
 above. A Mac marks a file a browser downloads, and then won't run the SDK's tools; if that happens, clear the mark
 with `xattr -dr com.apple.quarantine $OO2SDK`.
 
-**What's new in 0.5.0.** Its card is still OODOS 2.14 and its kit `oo2/0.15`; its compiler is oocc 1.12, and its
+**What's new in 0.6.0.** Its card is still OODOS 2.14, its kit `oo2/0.15` and its OOGS as in 0.5.0; its compiler is
+oocc 1.13. What you will notice, each from oocc 1.13:
+
+- **POSIX's file calls:** `open`, `read`, `write`, `lseek`, `close`, `unlink`, `mkdir` and `rmdir` (`<fcntl.h>`,
+  `<unistd.h>`), on stdio's descriptors, with `fileno()`, so a ported program needs no file layer of its own.
+- **`read()` and `write()` return an `ssize_t`**, 32 bits: a count past 32,767 comes back as itself, not negative.
+- **A large `fread()` or `fwrite()` moves by DMA**, about 11 times faster for 64 KB (section 11, "Moving data").
+- **`"+"` streams and append streams:** a `"+"` stream's first operation may be a read or a write, and `ftell` on
+  an append stream counts from the file's end. `fwrite` with a size or count of 0 gives 0.
+- **C99's `_Bool`**, and `<stdbool.h>`'s `bool` is it: a value stored in one is made 0 or 1.
+- **`-W +port32` warns** when a wider value is stored into a one-byte enum; `--int-enums` (or `#pragma int-enums`)
+  makes enums `int`s, two bytes, as 16-bit DOS compilers do.
+- **CC65.816 compiles a function of many branches at `-O` in time.**
+- **Objective-C's runtime** (the 2.0 preview, not yet frozen) records protocols, sends `+load` before `main()` and
+  gives its object API.
+
+Its [CHANGELOG](https://github.com/jeffersonjhunt/oocc/blob/main/CHANGELOG.md) has the whole list, and what a
+program that relied on the old behaviour notices.
+
+**What was new in 0.5.0.** Its card is still OODOS 2.14 and its kit `oo2/0.15`; its compiler is oocc 1.12, and its
 OOGS has transfers and sound. What you will notice:
 
 - **OOGS's DMA transfers** (G3): `gst_upload` and `gst_download` move a rectangle between your memory and a surface by
@@ -551,9 +570,16 @@ screen. A program asks with one call, and doesn't copy the bytes itself.
   move a file's bytes by DMA, between the card, OODOS's sector cache and your buffer; the CPU copies only a 512-byte
   sector that the call starts or ends part way into. The buffer is any of your program's memory, up to 65,535 bytes
   a call within one bank. In C, `fs_read` and `fs_write` (`<os.h>`) are those calls on your buffer, and so are
-  `read()` and `write()`, up to 32,767 bytes a call (their result is an `int`, 16 bits: a larger count comes back
-  negative, so use `fs_read` for more). **`fread()` and `fwrite()` aren't:** a stream reads and writes through its
-  own 2 KB buffer and the CPU copies between that and yours, so for a big load use `fs_read` or `read()`. The
+  `read()` and `write()`, up to 65,535 bytes a call. From oocc 1.13 they return an `ssize_t`, 32 bits, so every
+  count comes back as itself and an error is -1: keep it in an `ssize_t` or a `long`, as an `int` cuts a count past
+  32,767 back to a negative one (oocc 1.12's `int` result did). From oocc 1.13, `fread()` and `fwrite()` move a
+  large request by DMA too: a request at least as large as the stream's buffer (2 KB, or what `setvbuf` gave), or
+  one whose bytes cross a bank, goes straight to `FS_READ` or `FS_WRITE` on your memory after what the buffer
+  already holds, at most 65,535 bytes a call. Reading 65,535 bytes with one `fread()` costs about what one
+  `FS_READ` does: on the emulated OO-2, with a warm cache, about 119,000 cycles, where oocc 1.12's took about
+  1,330,000. Smaller requests still go through the buffer, and so does everything on the console's streams, so read
+  a file in large pieces when speed matters. oocc's [doc/oodos.md](https://github.com/jeffersonjhunt/oocc/blob/main/doc/oodos.md)
+  has the rules. The
   Programmer's Guide's [chapter 5, "How a read and a write move"](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/05-files.md#how-a-read-and-a-write-move)
   has the details and a measurement.
 - **Files straight onto a card.** [`VID_FLOAD`](https://github.com/jeffersonjhunt/oodos/blob/main/docs/oodos2-programmers-guide/03-function-reference.md#os-100d)
