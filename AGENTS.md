@@ -10,8 +10,9 @@ Rules for any agent working on the One Off Computer System. The repos are listed
   machine from here, and write only their own build, tests and gate.
 - **Out of scope:** each repo's own code and its interfaces (its own AGENTS.md); `ooamp`, changed only on the
   owner's word; the roadmap and plans, which are on the board and in the wiki, not in files.
-- **Stage:** shipping. What is frozen only grows (see *Whose rules*). Before a product's 1.0, nothing that has
-  not shipped needs protecting.
+- **Stage:** open for extension, closed for change. Until something has been published it is not yet real and
+  can still be changed. Once published it is only extended, not changed (in most cases; an exception is the
+  owner's to make). *Whose rules* lists what is frozen today.
 - **Source of truth:** the code and the frozen specs in each repo for what the system does; the OOCS board for
   what is planned and decided; [docs/releases.md](docs/releases.md) for how a release goes out.
 
