@@ -30,6 +30,7 @@ roles.builder: claude-builder
 skill.min_version: 1.6.0
 setup.roles: coordinated
 setup.model: none
+setup.accepted: 2026-12-25
 <!-- sdlc:end -->
 
 `setup.model: none`: OOCS is modelled on no other project. Projects modelled on it copy all of this file's
