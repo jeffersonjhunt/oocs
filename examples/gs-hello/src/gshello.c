@@ -11,8 +11,8 @@
 #include <stdio.h>
 #include <gs.h>
 
-/* The palette's first entries, as $0RGB: the background, the rectangle, the outline and the text, and the
- * picture's two colours (the outline's white, and 4) */
+/* The palette's first entries, as $0RGB: the background (0), the rectangle (1), the outline and the text (2), one
+ * unused (3), and the picture's top half (4; its bottom half is 2's white) */
 static const uint16_t colours[5] = { 0x0024, 0x0FC2, 0x0FFF, 0x0000, 0x0C2F };
 
 /* The picture: BADGE.I8, a file of BADGE_W x BADGE_H bytes, one a pixel, row by row, top first (a surface's own

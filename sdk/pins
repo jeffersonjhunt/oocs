@@ -3,13 +3,13 @@
 # oodos2-<version>.sha256). It may be newer than the one the assets site's latest.json names, released but not yet
 # published: stage.sh only notes the difference. A line is NAME=value; '#' starts a comment.
 
-SDK_VERSION=0.4.0
+SDK_VERSION=0.5.0
 
-OOCC_PIN=f22f5e580a6069cff22bc712b16d3cbea1e29163
+OOCC_PIN=a3d03cce79f69bb6eadc9d1941fd6c1a5eb66891
 OODOS_PIN=9c905c7a7a4aa0d58e52833fd14814e6ed50178c
 OOFS_PIN=89470398fa411524da4b003dbf3a604594ef2382
-OOE6502_PIN=93562053fe9081008e865a37700bf238e3b3db45
-OOGS_PIN=99c1a66883c97f808e21d4ded79f41d0b6d7b1c7
+OOE6502_PIN=ca383c0dd00025fe0da815f93877b01da8791ba7
+OOGS_PIN=5d9f02965ec65509561fbf5629c2cc4ac9282a55
 
 KIT=oo2/0.15
 

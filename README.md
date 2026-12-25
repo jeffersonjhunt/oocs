@@ -46,7 +46,7 @@ The public pages are at [oneoffendeavors.com](https://oneoffendeavors.com/).
 ## Writing programs for the OO-2
 
 [docs/oo2-development.md](docs/oo2-development.md) takes you from an empty Linux or Mac machine to a C program
-running on the OO-2, with the OO-2 SDK (0.4.0, the latest released): one download per platform, built by
+running on the OO-2, with the OO-2 SDK (0.5.0, the latest released): one download per platform, built by
 [sdk/](sdk/README.md). The starter program is [examples/starter](examples/starter/README.md), and the smallest
 program with OOGS, the games library, is [examples/gs-hello](examples/gs-hello/README.md).
 
