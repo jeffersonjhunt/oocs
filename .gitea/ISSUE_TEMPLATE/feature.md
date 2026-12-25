@@ -16,10 +16,17 @@ labels: ["kind/feature"]
 
 -
 
+### Tests
+
+<!-- If this work adds tests: each test and the real failure it guards, a line each, agreed with the scope.
+     A test with no line here is not written. -->
+
+-
+
 ### Done when
 
 - The branch's check passes, in proportion to the change.
-- Anything a user sees: a candidate the owner tries first (oocs `docs/releases.md`, step 0).
+- Anything a user sees: a candidate the owner tries first (oocs `docs/releases.md`, "An early look").
 - Merged by the owner.
 
 ### Decisions so far
