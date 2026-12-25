@@ -46,7 +46,7 @@ later, before the next milestone starts. New interactive UI starts from mockups 
 2. **The version and build:** "beta" dropped, `OSVF_DEV` cleared, the next build; the banner, `VER` and `OS_VERSION`
    say it; the books' examples match. **The record:** `CHANGELOG.md`'s Unreleased section becomes the version's entry,
    with the date and a line or two of what it brings.
-3. **One gate:** `tools/check.sh changed`, through this repo's `tools/gate.sh`.
+3. **One gate:** `tools/check.sh changed`, through the gate tool, `~/.config/sdlc/tools/gate.sh`.
 4. **The card**, from the branch's head, in a fresh build folder: `oodos2-<v>.img`, `.img.gz` and `.sha256`, and that
    build's kernel label file, `<OUT>/kernel/BOOT.lbl`, as `BOOT.lbl` (its sum in the same `.sha256`): tools that name
    OODOS's code (oocc's profiler) fetch it instead of rebuilding the kernel. Boot the image headless on the current
@@ -128,7 +128,7 @@ Written from what was done for oocc 1.13.0 (oocc pull request 208).
    **`util/bench/ledger.json`**, written by `bench.py ledger` at that commit, each figure that moved explained
    (reported, not pinned); **the record**, `CHANGELOG.md`'s Unreleased section as the version's entry, and the
    README's status.
-2. **One gate:** `ci/check.sh changed`, through this repo's `tools/gate.sh`.
+2. **One gate:** `ci/check.sh changed`, through the gate tool, `~/.config/sdlc/tools/gate.sh`.
 3. A pull request "oocc <v>"; the owner merges it. Then the merge is tagged `oocc-<v>`, annotated.
 
 Nothing is uploaded: oocc reaches developers inside the SDK, so an SDK follows (section 5). It has no Gitea release

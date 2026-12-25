@@ -69,7 +69,7 @@ What OOCS uses from the machine's environment sheet (`~/.config/sdlc/environment
 and file names this file must not:
 
 - **the forge** and the two agents' accounts, with the token and board settings files it names;
-- **the hosts for heavy runs**, a local setting read by `tools/gate.sh --host`;
+- **the hosts for heavy runs**, a local setting read by the gate tool's `--host`;
 - **the Mac build and test host**, for the Mac app at a publish;
 - **the assets site** for release binaries;
 - **the GitHub mirror**, which a job feeds.
@@ -89,14 +89,17 @@ and file names this file must not:
 
 - While building, run only the suites the change touches.
 - **One gate per branch**, at its end (oodos and ooe-6502: `tools/check.sh changed`; elsewhere the repo's
-  AGENTS.md names its gate), run through this repo's `tools/gate.sh`, which holds the machine's gate lock: one gate
-  at a time. The full check runs for a release, once.
+  AGENTS.md names its gate), run through the fleet's gate tool, `~/.config/sdlc/tools/gate.sh`, installed on every
+  machine with the skills. It holds the machine's gate lock: one gate at a time. No clone of this repository is
+  needed to run it (this repo's `tools/gate.sh` only hands on to it, for old commands). The full check runs for a
+  release, once.
 - **Heavy runs go to a host by default** (oocs#37): oodos's identity, fuzz and ledger runs and its gate, oobasic's
-  `make test-oo2`, and ooe-6502's e2e and checks, through `tools/gate.sh --host NAME`, which copies the
-  worktree there and runs in this session's image under that host's own lock ([tools/README.md](tools/README.md)
-  has the patterns). The hosts are a local setting, never named in a repo.
+  `make test-oo2`, and ooe-6502's e2e and checks, through `~/.config/sdlc/tools/gate.sh --host NAME`, which copies
+  the worktree there and runs in this session's image under that host's own lock (the README beside the tool says
+  how; [tools/README.md](tools/README.md) has OOCS's patterns). The hosts are a local setting, never named in a
+  repo.
 - **No wall-clock time in a test, gate, bench or profile** (the owner, 2026-12-18). Compare content, never file
-  dates, and never check that a clock was set. Tools that stamp a time follow `SOURCE_DATE_EPOCH`, which `tools/gate.sh`
+  dates, and never check that a clock was set. Tools that stamp a time follow `SOURCE_DATE_EPOCH`, which the gate tool
   sets to the fixed test time; a test about dates sets its own clock and says so in its name. When a result varies
   between runs, suspect the clock first.
 - No mutation tests, must-fail cases, or pinned sizes, counts or times by default. A measurement is reported, not
