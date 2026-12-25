@@ -1,6 +1,6 @@
 # GSHELLO's build, card, run and test, by the OO-2 SDK: a program that links OOGS. OO2SDK names the SDK's folder:
 #
-#   make OO2SDK=/path/to/oo2-sdk-0.6.0-linux-x86_64          (or export OO2SDK once)
+#   make OO2SDK=/path/to/oo2-sdk-0.7.0-linux-x86_64          (or export OO2SDK once)
 #   make            build/GSHELLO.816
 #   make card       build/gshello.img: the SDK's OODOS card with GSHELLO on it, and its picture in SYSTEM:/GSHELLO
 #   make run        boot that card in the emulator (Ctrl-], then type GSHELLO\r and r; Ctrl-] then q quits)

@@ -38,7 +38,7 @@ There is one archive for each platform: `linux-x86_64`, `linux-arm64` and `macos
 beside it. Download both, check the sum, and unpack the archive wherever you like:
 
 ```
-V=0.6.0
+V=0.7.0
 P=linux-x86_64                       # or linux-arm64, or macos-universal
 U=https://assets.oneoffendeavors.com/oo-2/sdk/$V
 curl -fLO $U/oo2-sdk-$V-$P.tar.gz
@@ -52,7 +52,17 @@ Put the `export` line in your shell's profile, or give `OO2SDK=...` to make each
 above. A Mac marks a file a browser downloads, and then won't run the SDK's tools; if that happens, clear the mark
 with `xattr -dr com.apple.quarantine $OO2SDK`.
 
-**What's new in 0.6.0.** Its card is still OODOS 2.14, its kit `oo2/0.15` and its OOGS as in 0.5.0; its compiler is
+**What's new in 0.7.0.** Its card is still OODOS 2.14, its kit `oo2/0.15` and its compiler oocc 1.13; its OOGS draws
+scaled columns and runs in software (`gsr_`, `<gs/gsr.h>`, brought by `<gs.h>`; section 6). What you will notice:
+
+- **Scaled columns** (G5a): `gsr_cols` draws a frame's list of posts, each a texture column scaled to a height, in
+  one call, for ray-cast and 2.5D games' walls.
+- **Runs** (G5b): `gsr_runs` draws parts of posts, each placed at its own row and clipped to a band of rows, for
+  sprites, overlays and anything see-through; a tall run is split at the scaler's rows.
+
+OOGS's [docs/rendering.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/rendering.md) has each call, the pixel rule and the times measured.
+
+**What was new in 0.6.0.** Its card is still OODOS 2.14, its kit `oo2/0.15` and its OOGS as in 0.5.0; its compiler is
 oocc 1.13. What you will notice, each from oocc 1.13:
 
 - **POSIX's file calls:** `open`, `read`, `write`, `lseek`, `close`, `unlink`, `mkdir` and `rmdir` (`<fcntl.h>`,
@@ -144,7 +154,7 @@ from. In short:
 | In the SDK | What it is |
 |---|---|
 | `bin/cl65`, `cc65`, `ca65`, `ld65`, `ar65`, `od65` | oocc, the One Off C Compiler, with its assembler and linker |
-| `include/gs.h`, `lib/oogs.lib` | OOGS, the library for games: display, surfaces, input, draw lists, sprites, tiles, text, DMA transfers (from memory and files), sound |
+| `include/gs.h`, `lib/oogs.lib` | OOGS, the library for games: display, surfaces, input, draw lists, sprites, tiles, text, DMA transfers (from memory and files), sound, scaled columns and runs |
 | `include/`, `asminc/`, `lib/`, `cfg/` | the headers, the libraries and the link configs, found by the tools without any setting |
 | `bin/oo2-mkcard` | puts your programs on a copy of the OODOS card |
 | `bin/oo2-run` | boots a card in the command-line emulator |
@@ -192,7 +202,7 @@ parts it uses.
 | [oo-2](https://github.com/jeffersonjhunt/oo-2) | The machine: its hardware design, `hw/design.md`, the book behind the video and sound cards. |
 | [ooe-6502](https://github.com/jeffersonjhunt/ooe-6502) | The emulator: its README's "Bring-up tools" (the debugger), and the Mac app's README. |
 | [oofs](https://github.com/jeffersonjhunt/oofs) | OOFS, the file system on the card, and its tools. |
-| [oogs](https://github.com/jeffersonjhunt/oogs) | OOGS, the library for games: [docs/reference.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/reference.md) (the display, surfaces, input and timing), [docs/drawing.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/drawing.md) (draw lists, sprites, tiles, fonts and text), [docs/transfers.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/transfers.md) (DMA, from memory and straight from files: `gst_upload`, `gst_download`, `gst_fload`) and [docs/sound.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/sound.md) (effects, music and streams: `gsn_`). |
+| [oogs](https://github.com/jeffersonjhunt/oogs) | OOGS, the library for games: [docs/reference.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/reference.md) (the display, surfaces, input and timing), [docs/drawing.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/drawing.md) (draw lists, sprites, tiles, fonts and text), [docs/transfers.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/transfers.md) (DMA, from memory and straight from files: `gst_upload`, `gst_download`, `gst_fload`) and [docs/sound.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/sound.md) (effects, music and streams: `gsn_`) and [docs/rendering.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/rendering.md) (scaled columns and runs: `gsr_`). |
 | [oocs](https://github.com/jeffersonjhunt/oocs) | How the parts fit: this guide, the starter program in `examples/starter`, and the smallest OOGS program in `examples/gs-hello`. |
 
 ## 5. Your program's repository
@@ -303,6 +313,26 @@ and loads a picture from a file as well. OOGS's [docs/reference.md](https://gith
   (`gsn_sample_load` or `_fload`, then `gsn_play`), music (`gsn_music_load` or `_fload`, `gsn_music_play`) and
   streams (`gsn_stream_open`, then `gsn_stream_feed` or `_ffeed` as `gsn_stream_need` asks), every load by DMA.
   The SDK's examples make no sound: OOGS's own tests check it.
+- **Scaled columns** (`gsr_`, [docs/rendering.md](https://github.com/jeffersonjhunt/oogs/blob/main/docs/rendering.md)): a *post* is one column of a texture, scaled to a height
+  and centred on one row, the view's middle or a horizon the set names: a ray-cast game's walls, a 2.5D game's
+  pillars and fronts. `gsr_open` makes a set for a view (the back buffer, or a frame in your memory sent after by
+  `gst_upload`), with its tallest height (`hmax`, to 512) and its texels a column (`texh`, 1 to 256); `gsr_tex_open`
+  names your texels; and `gsr_cols` draws a whole frame's list of posts (`struct gsr_col`: `x`, `w`, `h`, `tex`) in
+  one call, each column by straight code GS makes the first time a height is drawn. A full 320-wide view of walls
+  at mid distance takes about 48 ms on the OO-2.
+
+  ```c
+  cols[i].x = x;  cols[i].w = 1;  cols[i].h = height;  cols[i].tex = column * 64ul;
+  gsr_cols(set, walls, cols, n);           /* a frame's walls, in one call */
+  ```
+- **Runs** (`gsr_runs`, the same set and textures): a *run* is texels `t0` to `t1 - 1` of a post, drawn where the
+  whole post would put them and nothing else, so see-through is a run for each opaque span of a column, not a test
+  at each pixel. Each run (`struct gsr_run`) carries its own top row (`top`, or `GSR_TOP_SET` to stand on the set's
+  horizon), so an object on a road line or a weapon at the view's bottom is placed anywhere, and its own band of
+  rows, `y0` to `y1 - 1`, so a sprite behind a low wall, over a sill, through a window or kept off the rows a
+  frame or a status bar covers is clipped by the run, with no cost for the rows left out. A tall run placed off the set's centring is split:
+  the rows the scaler holds go at the scaler's speed, and only the rest are drawn a row at a time. Runs suit a few
+  sprites a frame, an overlay or a weapon, as rendering.md's times show.
 
 OOGS's code links into the `LIBCODE` segment beside the C library's, as `cl65 -t oodos`'s config
 places it.
