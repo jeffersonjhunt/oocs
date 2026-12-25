@@ -1,6 +1,7 @@
 # Releases
 
-How an OODOS release goes out, in two stages:
+Most of this page is how an **OODOS** release goes out. oocc and the OO-2 SDK are released too, each in fewer steps:
+sections 4 and 5. OODOS's goes in two stages:
 
 - **Released**, any day, as soon as a version's work is done: its version, its tag, and its card on the assets site.
 - **Published**, on Friday night, on the owner's word: the last released version that isn't yet published gets the full
@@ -117,3 +118,35 @@ In use since 2026-12-09: the Mac app reads it each time it opens the OO-2. Publi
    release. Then the OO-2's browser tests and the OO-1's quick ones against staging, and a look by hand.
 4. **Production, only on the owner's word:** the same build, then the quick browser tests on the live site.
 5. Then merge the branch, and record what is live and how to roll back.
+
+## 4. oocc
+
+Written from what was done for oocc 1.13.0 (oocc pull request 208).
+
+1. On the owner's word, a branch `release/<v>` in `oocc`, off `main`, in three commits: **the version**, so every
+   tool's banner, `__OOCC__` and ca65's `.VERSION` say it, with the README's and the guides' examples;
+   **`util/bench/ledger.json`**, written by `bench.py ledger` at that commit, each figure that moved explained
+   (reported, not pinned); **the record**, `CHANGELOG.md`'s Unreleased section as the version's entry, and the
+   README's status.
+2. **One gate:** `ci/check.sh changed`, through this repo's `tools/gate.sh`.
+3. A pull request "oocc <v>"; the owner merges it. Then the merge is tagged `oocc-<v>`, annotated.
+
+Nothing is uploaded: oocc reaches developers inside the SDK, so an SDK follows (section 5). It has no Gitea release
+until a Friday publish.
+
+## 5. The OO-2 SDK
+
+Written from what was done for SDK 0.6.0 (oocs issue 47, pull request 48); how it is built is in
+[sdk/README.md](../sdk/README.md).
+
+1. An issue says what the SDK brings and what each pin moves to. A pin is a commit on its repository's `main`; oocc's
+   is a released tag's commit, and the card is a released OODOS card (it need not be published).
+2. A branch in `oocs`: [sdk/pins](../sdk/pins) with the pins and `SDK_VERSION`; the guide
+   ([oo2-development.md](oo2-development.md)) with the new `V=` and "What's new"; the examples' Makefiles.
+3. **Build** all three platforms, then **check each archive on a clean machine** by the guide: its sha256, then the
+   starter's and gs-hello's `make test`.
+4. A pull request "SDK <v>". The coordinator **uploads** the archives to
+   `https://assets.oneoffendeavors.com/oo-2/sdk/<v>/`, each with its `.sha256`, and fetches them back and checks
+   them. The pull request is best merged after the upload, so the guide never names an archive that isn't there.
+
+The SDK has no tag: its version is `SDK_VERSION` in `sdk/pins`.

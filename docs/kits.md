@@ -1,7 +1,7 @@
 # Kits
 
 A **kit** is a frozen, versioned set of the files that describe one machine, with no operating system in it. Each
-is a folder in `ooe-6502`: `oo1/1.0`, `oo2/0.12`. It holds:
+is a folder in `ooe-6502`: `oo1/1.0` for the OO-1, and one under `oo2/` for each OO-2 kit. It holds:
 
 - **The machine file** (`backplane.machine` for the OO-1, `oo-2.machine` for the OO-2): which cards sit in which
   slots, and their settings.
@@ -15,14 +15,19 @@ The operating system isn't in the kit. The OO-1's OODOS comes on a disk; the OO-
 fetches from the assets site and checks. So a newer OODOS can run on a kit without a new kit, as long as it runs on
 that kit's BIOS.
 
-## The current kits
+## The kits
 
-| Kit | Machine | BIOS | Used by |
-|---|---|---|---|
-| `oo1/1.0` | OO-1 | 1.0 | Frozen. The site's OO-1 emulator and the Mac app |
-| `oo2/0.12` | OO-2 | 0.12 | The site's OO-2 emulator and the Mac app; OODOS 2.x's released cards run on it. OODOS's automated tests boot `oo2/0.11` unless `OO2_KIT` names another |
+- **The OO-1 has one:** `oo1/1.0`, with BIOS 1.0, frozen. The site's OO-1 emulator and the Mac app use it.
+- **The OO-2 has many:** every one made stays in `ooe-6502`'s `oo2/`, frozen, and the newest is the folder with
+  the highest number. No kit is named here as current, because the page went stale each time one was made. Read
+  which kit each user is on where it is set:
 
-Older OO-2 kits (0.1 to 0.11) stay in `ooe-6502`, frozen. The next, 0.13, is planned for the OO-AP card (APO2).
+| User | Where its kit is named |
+|---|---|
+| The OO-2 SDK | `KIT` in [sdk/pins](../sdk/pins) |
+| The site's OO-2 emulator | `EMU_OO2_KIT` in `ooe-6502`'s `apps/web/CMakeLists.txt` |
+| The Mac app | `ooe-6502`'s `apps/mac/project.yml` |
+| OODOS's automated tests | `oodos`'s `test/oo2/CMakeLists.txt`, unless `OO2_KIT` names another |
 
 ## Making and carrying a kit
 

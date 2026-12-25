@@ -22,8 +22,8 @@ by the pinned `oocc` (`oodos`'s `tools/toolchain/oocc.sh oobasic`).
 
 Other links that aren't pins:
 
-- **`ooe-6502` carries the kits** built by `oo-1` and `oo-2`, as frozen folders (`oo1/1.0`, `oo2/0.12`), each with a
-  MANIFEST naming its source commit ([kits.md](kits.md)).
+- **`ooe-6502` carries the kits** built by `oo-1` and `oo-2`, as frozen folders (`oo1/1.0`, and one under `oo2/`
+  for each OO-2 kit), each with a MANIFEST naming its source commit ([kits.md](kits.md)).
 - **`oodos` keeps a copy of the OO-2's register map** (`oo2/`), refreshed from an `oo-2` commit by
   `tools/oo2_refresh.py` and checked.
 - **The website publishes `ooe-6502`'s web builds** at `/projects/oo-1/emulator/` and `/projects/oo-2/emulator/`,

@@ -43,6 +43,10 @@ owner's house rules. **Coordinated** means a coordinator plans, briefs, verifies
 The skill's `references/coordination.md` has the general rules (issues and the board, branches and pull requests,
 agent accounts, briefing and verifying builders, acceptance first, pins). What follows is only what is OOCS's own.
 
+**Every report to the owner ends with the same three lines:** what is running now (a line a repo, or "idle"), what
+is waiting on the owner (the pull requests, in merge order), and what could start. The owner asked where things
+stood 25 times in nine days (the harvest of 2026-12-25, oocs issue 49).
+
 ## Whose rules
 
 - **Each repo's own AGENTS.md wins for its code**: its build, its tests, its interfaces and what is frozen. Read it
@@ -97,6 +101,9 @@ and file names this file must not:
   between runs, suspect the clock first.
 - No mutation tests, must-fail cases, or pinned sizes, counts or times by default. A measurement is reported, not
   pinned.
+- **A new test is named before it is written.** An issue whose work adds tests lists each one and the real failure
+  it guards under "Tests", agreed with the scope, and the builder's brief carries the same list. (The harvest of
+  2026-12-25: the owner had to ask what a test proved thirteen times in five days.)
 - Never loosen a test to make it pass. If one fails, find out whether `main` fails it too, and say so.
 - A content change (words, a card's name) is a small job: the tests it maps to, nothing more.
 - **The time budget is what a gate takes today** (the owner, 2026-12-25: the real figures, not a target). A
@@ -112,6 +119,14 @@ and file names this file must not:
   its version on a release branch, one gate, the owner's merge, the tag, and its card on the assets site; not in
   `latest.json` or on the site. **Published** on Friday night, on the owner's word: the last released version gets
   the full process, the Mac app and the owner's acceptance, the full check, its notes, `latest.json` and the site.
+- **An SDK follows a release a port waits on.** When a port (One Off Doom, One Off Wolfenstein) is waiting on an
+  oocc release or an OOGS change, an SDK that carries it is released next, without the owner having to ask, and
+  the report of the release names that SDK. The owner, 2026-12-25: "where is the next SDK with OOGS in it, both wolf
+  and doom are now stuck waiting on a new SDK and OOGS items."
+- **An application for OODOS 2.x ships as one bundle,** `NAME.APP`, with its program and its data inside, not as
+  loose files (`oo2-mkcard --command NAME.APP=dir`). The owner said it in two projects: One Off Stax, 2026-12-16,
+  and One Off Doom, 2026-12-19: "remember how oodos applications are bundled into APPs so it should be DOOM.APP
+  with everything inside it."
 - **Release binaries go to the assets site** (`assets.oneoffendeavors.com`), with a `.sha256` beside each, and are
   fetched back and checked. Never to a repo's releases.
 - The website goes to staging first. **Production only on the owner's word**, from the coordinating session. Branches
