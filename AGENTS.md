@@ -98,6 +98,12 @@ and file names this file must not:
   pinned.
 - Never loosen a test to make it pass. If one fails, find out whether `main` fails it too, and say so.
 - A content change (words, a card's name) is a small job: the tests it maps to, nothing more.
+- **The time budget is what a gate takes today** (the owner, 2026-12-25: the real figures, not a target). A
+  passing branch gate took, at the median of its recent runs: oodos 9 minutes, oobasic 9, ooe-6502 10, oocc 13;
+  oobasic's `make test-oo2` beside an oodos change, 9 more. These are from the gate logs on 2026-12-25, they
+  include any wait for the lock, and they are reported, not pinned: no test checks them. A gate that runs to
+  several times its figure is said to the owner, with what it was waiting on, not waited out in silence. The
+  full check for a release has not been measured.
 
 ## Releases and deploys
 
