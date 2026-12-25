@@ -12,7 +12,7 @@ set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 repo=${OOE_REPO:-$here/../ooe-6502}
 git() { command git -c safe.directory='*' -C "$repo" "$@"; }
-# On a host (gate.sh --host) there is no key for origin: the copy's refs are this machine's, as last fetched.
+# On a host (the gate tool's --host) there is no key for origin: the copy's refs are this machine's, as last fetched.
 git fetch -q origin 2> /dev/null || echo "ooe-gate.sh: could not fetch origin; using it as last fetched" >&2
 sha=$(git rev-parse --short=9 "${1:-origin/main}")
 dir=${XDG_CACHE_HOME:-$HOME/.cache}/oocs/ooe/$sha
