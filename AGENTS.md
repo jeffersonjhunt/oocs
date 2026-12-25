@@ -2,9 +2,23 @@
 
 Rules for any agent working on the One Off Computer System. The repos are listed in [README.md](README.md).
 
+## What this is
+
+- **Goal:** OOCS is the umbrella for the One Off computers' core systems. This repository holds what crosses the
+  repos: these rules, how the repos pin each other, the machine kits, how a release goes out, the SDK and the
+  artwork. It is the **hub**: the other OOCS repos take their rules for tracking, roles, the owner and the
+  machine from here, and write only their own build, tests and gate.
+- **Out of scope:** each repo's own code and its interfaces (its own AGENTS.md); `ooamp`, changed only on the
+  owner's word; the roadmap and plans, which are on the board and in the wiki, not in files.
+- **Stage:** open for extension, closed for change. Until something has been published it is not yet real and
+  can still be changed. Once published it is only extended, not changed (in most cases; an exception is the
+  owner's to make). *Whose rules* lists what is frozen today.
+- **Source of truth:** the code and the frozen specs in each repo for what the system does; the OOCS board for
+  what is planned and decided; [docs/releases.md](docs/releases.md) for how a release goes out.
+
 ## How work is run
 
-The OOCS repositories follow the **sdlc skill** (code-monkeys, 1.4.1 or later) and its coordination pattern: the work
+The OOCS repositories follow the **sdlc skill** (code-monkeys, 1.6.0 or later) and its coordination pattern: the work
 is tracked in Gitea, agents work under their own accounts, `main` is protected and the owner merges pull requests, and
 nothing a user sees is released until the owner has used it and accepted it. These settings switch it on:
 
@@ -13,7 +27,17 @@ tracker: gitea
 release.model: train
 roles.coordinator: claude-coord
 roles.builder: claude-builder
+skill.min_version: 1.6.0
+setup.roles: coordinated
+setup.model: none
 <!-- sdlc:end -->
+
+`setup.model: none`: OOCS is modelled on no other project. Projects modelled on it copy all of this file's
+*How work is run*, *Where work is tracked* and *Testing, in proportion*, and say what they leave out.
+
+A new session starts with the skill's `setup.py arrive`, which prints the machine's environment sheet and the
+owner's house rules. **Coordinated** means a coordinator plans, briefs, verifies and reports under
+`roles.coordinator`, and builders build under `roles.builder`: the token a session was given is its role.
 
 The skill's `references/coordination.md` has the general rules (issues and the board, branches and pull requests,
 agent accounts, briefing and verifying builders, acceptance first, pins). What follows is only what is OOCS's own.
@@ -33,6 +57,17 @@ agent accounts, briefing and verifying builders, acceptance first, pins). What f
 - New issues use the templates in `.gitea/ISSUE_TEMPLATE/`.
 - **This repository keeps what belongs with the code:** the code and its tests, the README and CHANGELOG, the
   guides and references, the specs and frozen interfaces, and this file. No plan files.
+
+## Environment
+
+What OOCS uses from the machine's environment sheet (`~/.config/sdlc/environment.md`), which holds the addresses
+and file names this file must not:
+
+- **the forge** and the two agents' accounts, with the token and board settings files it names;
+- **the hosts for heavy runs**, a local setting read by `tools/gate.sh --host`;
+- **the Mac build and test host**, for the Mac app at a publish;
+- **the assets site** for release binaries;
+- **the GitHub mirror**, which a job feeds.
 
 ## Remotes and pins
 
@@ -63,6 +98,12 @@ agent accounts, briefing and verifying builders, acceptance first, pins). What f
   pinned.
 - Never loosen a test to make it pass. If one fails, find out whether `main` fails it too, and say so.
 - A content change (words, a card's name) is a small job: the tests it maps to, nothing more.
+- **The time budget is what a gate takes today** (the owner, 2026-12-25: the real figures, not a target). A
+  passing branch gate took, at the median of its recent runs: oodos 9 minutes, oobasic 9, ooe-6502 10, oocc 13;
+  oobasic's `make test-oo2` beside an oodos change, 9 more. These are from the gate logs on 2026-12-25, they
+  include any wait for the lock, and they are reported, not pinned: no test checks them. A gate that runs to
+  several times its figure is said to the owner, with what it was waiting on, not waited out in silence. The
+  full check for a release has not been measured.
 
 ## Releases and deploys
 
@@ -91,5 +132,5 @@ agent accounts, briefing and verifying builders, acceptance first, pins). What f
   License.
 - Protected test material is never opened, listed, printed or named; tests use it only where their repo says.
 - Nothing private goes in any repo here: no host names, home paths, personal details or credentials. Several are
-  mirrored publicly on GitHub (oo-1, oo-2, oodos, oofs, ooap, oocc, oobasic, ooe-6502 and oocs), and any of the
+  mirrored publicly on GitHub (oo-1, oo-2, oodos, oofs, ooap, oocc, oobasic, ooe-6502, oogs and oocs), and any of the
   others may be later.
