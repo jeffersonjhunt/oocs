@@ -38,7 +38,7 @@ There is one archive for each platform: `linux-x86_64`, `linux-arm64` and `macos
 beside it. Download both, check the sum, and unpack the archive wherever you like:
 
 ```
-V=0.7.0
+V=0.8.0
 P=linux-x86_64                       # or linux-arm64, or macos-universal
 U=https://assets.oneoffendeavors.com/oo-2/sdk/$V
 curl -fLO $U/oo2-sdk-$V-$P.tar.gz
@@ -52,7 +52,32 @@ Put the `export` line in your shell's profile, or give `OO2SDK=...` to make each
 above. A Mac marks a file a browser downloads, and then won't run the SDK's tools; if that happens, clear the mark
 with `xattr -dr com.apple.quarantine $OO2SDK`.
 
-**What's new in 0.7.0.** Its card is still OODOS 2.14, its kit `oo2/0.15` and its compiler oocc 1.13; its OOGS draws
+**What's new in 0.8.0.** Its compiler is oocc 1.14 and its card OODOS 2.14.1 (a sixel picture on the main screen
+after a full-screen program shows again); its kit is still `oo2/0.15` and its OOGS as in 0.7.0. What you will notice,
+each from oocc 1.14:
+
+- **C99's designated initializers and compound literals:** `{ .y = 2, .x = 1 }`, `{ [2] = 5 }` and
+  `f(&(struct p){ 1, 2 })`, which were refused before.
+- **`long long`, 64 bits, in the library:** `printf`'s and `scanf`'s `ll` and `j`, `strtoll`, `strtoull`, `atoll`,
+  `llabs`, `lldiv` and the new `imaxdiv`; `intmax_t` is now 64 bits, so an object built against 1.13 that uses it
+  must be rebuilt. A program that uses none of it links nothing new.
+- **`-W +port32` warns of `long long`:** 16- or 32-bit arithmetic whose result becomes a `long long`, and a
+  `long long` stored into a narrower integer.
+- **`stdout` and `stderr` report short writes:** redirected to a file that takes no more, `write` gives the bytes
+  OODOS took, `printf` goes negative and `ferror` is set.
+- **`ldiv`**, beside `div` and `lldiv`, all three truncating toward zero.
+- **stdio's error paths are sound:** no write past a stream's buffer after a failed flush, no bytes written twice by a
+  cut-short `fwrite`, and `fclose` closes the stream whatever its flush did.
+- **`abort()` and signals on OODOS:** `raise()`'s messages end their line, and oocc's doc/oodos.md says what
+  `abort()` and a signal handler do.
+- **Objective-C's missed send is faster again**, about 12% fewer cycles than in 1.13.
+
+Printing costs a little more, for stdio's new error checks: on oocc's benchmarks a program is about 0.4 KB (MEDIUM)
+to 0.6 KB (LARGE) larger, and one that prints 1% to 2.5% slower. Its
+[CHANGELOG](https://github.com/jeffersonjhunt/oocc/blob/main/CHANGELOG.md) has the whole list, and what a program that
+relied on the old behaviour notices.
+
+**What was new in 0.7.0.** Its card is still OODOS 2.14, its kit `oo2/0.15` and its compiler oocc 1.13; its OOGS draws
 scaled columns and runs in software (`gsr_`, `<gs/gsr.h>`, brought by `<gs.h>`; section 6). What you will notice:
 
 - **Scaled columns** (G5a): `gsr_cols` draws a frame's list of posts, each a texture column scaled to a height, in
@@ -153,7 +178,7 @@ from. In short:
 
 | In the SDK | What it is |
 |---|---|
-| `bin/cl65`, `cc65`, `ca65`, `ld65`, `ar65`, `od65` | oocc, the One Off C Compiler, with its assembler and linker |
+| `bin/cl65`, `cc65`, `ca65`, `ld65`, `ar65`, `od65` | oocc, the One Off C Compiler (C89 and much of C99: `long long`, `_Bool`, designated initializers, compound literals), with its assembler and linker |
 | `include/gs.h`, `lib/oogs.lib` | OOGS, the library for games: display, surfaces, input, draw lists, sprites, tiles, text, DMA transfers (from memory and files), sound, scaled columns and runs |
 | `include/`, `asminc/`, `lib/`, `cfg/` | the headers, the libraries and the link configs, found by the tools without any setting |
 | `bin/oo2-mkcard` | puts your programs on a copy of the OODOS card |
