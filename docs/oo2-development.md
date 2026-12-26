@@ -38,7 +38,7 @@ There is one archive for each platform: `linux-x86_64`, `linux-arm64` and `macos
 beside it. Download both, check the sum, and unpack the archive wherever you like:
 
 ```
-V=0.8.0
+V=0.9.0
 P=linux-x86_64                       # or linux-arm64, or macos-universal
 U=https://assets.oneoffendeavors.com/oo-2/sdk/$V
 curl -fLO $U/oo2-sdk-$V-$P.tar.gz
@@ -52,7 +52,15 @@ Put the `export` line in your shell's profile, or give `OO2SDK=...` to make each
 above. A Mac marks a file a browser downloads, and then won't run the SDK's tools; if that happens, clear the mark
 with `xattr -dr com.apple.quarantine $OO2SDK`.
 
-**What's new in 0.8.0.** Its compiler is oocc 1.14 and its card OODOS 2.14.1 (a sixel picture on the main screen
+**What's new in 0.9.0.** Its compiler is still oocc 1.14, its card OODOS 2.14.1 and its kit `oo2/0.15`; its OOGS
+has its code in a bank of its own. What you will notice:
+
+- **OOGS's code is in `LIBCODE2`**, the second library bank, not in `LIBCODE` beside the C library's: the C library
+  and OOGS each have a bank of up to 64 KB, and neither crowds the other. No call changed, as every call between
+  them was long already. A `.816` has at most 16 segments, so a program linking OOGS gets `CODE` to `CODE13` for its
+  own code, one fewer than one that doesn't (section 6).
+
+**What was new in 0.8.0.** Its compiler is oocc 1.14 and its card OODOS 2.14.1 (a sixel picture on the main screen
 after a full-screen program shows again); its kit is still `oo2/0.15` and its OOGS as in 0.7.0. What you will notice,
 each from oocc 1.14:
 
@@ -359,8 +367,10 @@ and loads a picture from a file as well. OOGS's [docs/reference.md](https://gith
   the rows the scaler holds go at the scaler's speed, and only the rest are drawn a row at a time. Runs suit a few
   sprites a frame, an overlay or a weapon, as rendering.md's times show.
 
-OOGS's code links into the `LIBCODE` segment beside the C library's, as `cl65 -t oodos`'s config
-places it.
+OOGS's code links into the `LIBCODE2` segment, the second library bank, so it takes nothing from your program's
+`CODE` nor from the C library's `LIBCODE`: each has a bank of its own, up to 64 KB, as `cl65 -t oodos`'s config places
+them. A `.816` has at most 16 segments, so a program linking OOGS has `CODE` to `CODE13` for its own code, not
+`CODE14` (oocc's [doc/oodos.md](https://github.com/jeffersonjhunt/oocc/blob/main/doc/oodos.md), "How much code").
 
 **Assembly.** Put a `.s` file among the sources: `cl65 -t oodos` assembles it with ca65 and links it with the C.
 Follow oocc's calling convention ([spec/abi-65816.md](https://github.com/jeffersonjhunt/oocc/blob/main/spec/abi-65816.md)),
