@@ -126,9 +126,11 @@ Written from what was done for oocc 1.13.0 (oocc pull request 208).
 1. On the owner's word, a branch `release/<v>` in `oocc`, off `main`, in three commits: **the version**, so every
    tool's banner, `__OOCC__` and ca65's `.VERSION` say it, with the README's and the guides' examples;
    **`util/bench/ledger.json`**, written by `bench.py ledger` at that commit, each figure that moved explained
-   (reported, not pinned); **the record**, `tools/changelog.sh <v>` (with the day's date, or `SOURCE_DATE_EPOCH`'s)
-   to make the version's `CHANGELOG.md` entry from `changelog.d/`, its fragments gathered by issue number and
-   removed in the same commit, then the entry's summary paragraph and the README's status (oocc#237).
+   (reported, not pinned); **the record**, `tools/changelog.sh <v> YYYY-MM-DD`, always with the release's date, to
+   make the version's `CHANGELOG.md` entry from `changelog.d/`, its fragments gathered by issue number and removed
+   in the same commit, then the entry's summary paragraph and the README's status (oocc#237). `SOURCE_DATE_EPOCH`,
+   which the script reads when no date is given, is for its tests and reproducible runs: the gate tool sets it to
+   the fixed test time.
 2. **One gate:** `ci/check.sh changed`, through the gate tool, `~/.config/sdlc/tools/gate.sh`.
 3. A pull request "oocc <v>"; the owner merges it. Then the merge is tagged `oocc-<v>`, annotated.
 
