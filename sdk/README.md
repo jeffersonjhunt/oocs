@@ -7,7 +7,7 @@ The scripts that build the OO-2 SDK: one archive per platform, `oo2-sdk-<version
 ## What it is built from
 
 [`pins`](pins) names everything: the SDK's version, a commit on the `main` of each of oocc, oodos, oofs, ooe-6502
-and oogs, the kit (`oo2/0.15`, from ooe-6502), and the released OODOS card by its URL and both sha256s. The sources
+and oogs, the kit (`oo2/0.16`, from ooe-6502), and the released OODOS card by its URL and both sha256s. The sources
 are taken by `git archive` at each pin, never from a checkout. The card is fetched and checked against both sums;
 the assets site's `latest.json` is read only to note that it names another card: a newer one out, or an older one
 while the pinned card is released but not yet published. It never stops the build.
@@ -20,7 +20,7 @@ while the pinned card is released but not yet published. It never stops the buil
 | `lib/oogs.lib`, `include/gs.h`, `include/gs/*.h` | oogs: its Makefile's `all`, by that oocc (`OOCC`) |
 | `bin/mkfs.oofs`, `oofs`, `fsck.oofs` | oofs: its `build/rel` tools |
 | `bin/ooe-emulator` | ooe-6502: `apps/emu`'s `emulator`, a Release build |
-| `share/oo2/kit/oo2/0.15/` | ooe-6502: the kit's folder as committed |
+| `share/oo2/kit/oo2/0.16/` | ooe-6502: the kit's folder as committed |
 | `share/oo2/card/` | the assets site: the pinned card, unzipped, and its sha256 |
 | `bin/oo2-mkcard`, `oo2-run`, `oo2-test`, `oo2-font`, `README.txt` | here: [`files/`](files/) |
 | `LICENSES/` | each part's licence and notices ([`files/LICENSES.txt`](files/LICENSES.txt) lists them) |
