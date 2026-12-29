@@ -27,7 +27,7 @@ tracker: gitea
 release.model: train
 roles.coordinator: claude-coord
 roles.builder: claude-builder
-skill.min_version: 1.6.0
+skill.min_version: 1.10.0
 setup.roles: coordinated
 setup.model: none
 setup.accepted: 2026-12-25
@@ -81,23 +81,47 @@ and file names this file must not:
   ([docs/repos-and-pins.md](docs/repos-and-pins.md)).
 - **Shared code runs its dependants' suites.** An oodos change to D-Flat, its port or the shell also runs oobasic's
   `make test-oo2` at that oodos commit; an oobasic change to what it does on OODOS also runs against current oodos
-  `main`, not only its pin. An ooe-6502 change to what its test API or kits do (typing, keys, the rig, a kit) runs
-  oodos's gate and oobasic's `make test-oo2` against that ooe-6502 commit before it merges: oodos's gate builds
-  against ooe-6502's `main`, so otherwise the change breaks oodos unseen.
+  `main`, not only its pin. **The emulator is pinned:** oocc, oodos, oobasic and oogs each name an ooe-6502
+  commit in a pin file of their own, and an ooe-6502 change reaches one of them only when its pin moves, which is a
+  commit in that repository gated with no names (the whole gate). To try an ooe-6502 change in oodos before it
+  merges, give oodos's check that build (`OOE_6502_BUILD`).
+- **Siblings come from the forge at their pins,** never from a clone beside the worktree.
 
 ## Testing, in proportion
 
 - While building, run only the suites the change touches.
-- **One gate per branch**, at its end (oodos and ooe-6502: `tools/check.sh changed`; elsewhere the repo's
-  AGENTS.md names its gate), run through the fleet's gate tool, `~/.config/sdlc/tools/gate.sh`, installed on every
-  machine with the skills. It holds the machine's gate lock: one gate at a time. No clone of this repository is
-  needed to run it (this repo's `tools/gate.sh` only hands on to it, for old commands). The full check runs for a
-  release, once.
-- **Heavy runs go to a host by default** (oocs#37): oodos's identity, fuzz and ledger runs and its gate, oobasic's
-  `make test-oo2`, and ooe-6502's e2e and checks, through `~/.config/sdlc/tools/gate.sh --host NAME`, which copies
-  the worktree there and runs in this session's image under that host's own lock (the README beside the tool says
-  how; [tools/README.md](tools/README.md) has OOCS's patterns). The hosts are a local setting, never named in a
-  repo.
+- **One gate per branch**, at its end; after a small fix, rerun only what it touches. Each repo's AGENTS.md names
+  its gate. The full check runs for a release, once.
+- **The gate of record is a run on the fleet's Actions runner** for oofs, oocc, oodos, oobasic and oogs (the
+  owner, 2026-12-28): the branch is pushed, then the sdlc skill's `forge.py gate start REPO --ref BRANCH --sha SHA
+  --args "NAMES"` and `forge.py gate wait REPO RUN --limit SECONDS` (0 passed, 1 not passed, 4 the limit: wait
+  again). The run tests the pushed commit, not a worktree. **The agent names what it tests**, from the repo's own
+  way of saying what changed (oocc's and oodos's `changed --list`; oobasic's and oogs's suites). The mark `gate` on
+  the commit records the names, and the owner reads it at the merge; a run with `--cmd` is a try and marks nothing.
+  - **No `--args`, the whole gate, never a short list,** for a change to the gate's own files (the check script,
+    its map, the workflow, `tools/builder/Dockerfile`), a move of any pin (the emulator's, a sibling's), and a
+    change to code every suite runs (a library's modules, the interpreter's assembly). When unsure, no args. This
+    wins over a repo's own `AGENTS.md` or map that says less, until its follow-up is done.
+  - **A job's checkout is one commit:** no history, no `origin/main`, root-owned, no Docker, nothing left from an
+    earlier run. What needs history (what changed, oocc's changelog check) is a desk check, and the run prints
+    `NOT run:` for it.
+  - **A desk run is a quick check, not the gate.** Desk state (an old build folder, a cache, a variable in the
+    shell) can make it pass on stale inputs; the runner starts clean every time.
+- **A tool a gate needs goes in that repo's own `tools/builder/Dockerfile`,** by a pull request to that repo
+  (house rule 41). Nothing is added to the fleet's gate tool, its image or a build host for one project, and no
+  credential goes into a gate job. Another base image, or anything about the registry or the runners, goes to the
+  owner.
+- **Still on the fleet's gate tool,** `~/.config/sdlc/tools/gate.sh --host any`, under a host's own lock
+  ([tools/README.md](tools/README.md) has OOCS's patterns): each repo's fallback when the runner is out of reach;
+  ooe-6502's gate, which has not moved; oocs's SDK build and oo-2's; a full check on a second architecture;
+  oobasic's `make test-oo2` beside an oodos change, from an oobasic checkout; and anything timed. The hosts are a
+  local setting, never named in a repo.
+- **A timed run** (a bench, a speed comparison, a figure set against a target) runs on one named quiet host through
+  the gate tool (`--host NAME`), the baseline and the change back to back in one logged run, and its results name
+  the host's settings: "linux <kernel> on <CPU> using docker <version>" (the owner, 2026-12-28).
+- **One review round per pull request** (the owner, 2026-12-28). Only a finding that means a wrong or unsafe
+  result blocks the merge; the rest go to one follow-up issue, not another builder round. No fresh review of fix
+  commits.
 - **No wall-clock time in a test, gate, bench or profile** (the owner, 2026-12-18). Compare content, never file
   dates, and never check that a clock was set. Tools that stamp a time follow `SOURCE_DATE_EPOCH`, which the gate tool
   sets to the fixed test time; a test about dates sets its own clock and says so in its name. When a result varies
@@ -109,8 +133,8 @@ and file names this file must not:
   2026-12-25: the owner had to ask what a test proved thirteen times in five days.)
 - Never loosen a test to make it pass. If one fails, find out whether `main` fails it too, and say so.
 - A content change (words, a card's name) is a small job: the tests it maps to, nothing more.
-- **The time budget is what a gate takes today** (the owner, 2026-12-25: the real figures, not a target). A
-  passing branch gate took, at the median of its recent runs: oodos 9 minutes, oobasic 9, ooe-6502 10, oocc 13;
+- **The time budget is what a gate takes today** (the owner, 2026-12-25: the real figures, not a target). On the
+  fleet's gate tool, before the move to the runner, a passing branch gate took, at the median of its recent runs: oodos 9 minutes, oobasic 9, ooe-6502 10, oocc 13;
   oobasic's `make test-oo2` beside an oodos change, 9 more. These are from the gate logs on 2026-12-25, they
   include any wait for the lock, and they are reported, not pinned: no test checks them. A gate that runs to
   several times its figure is said to the owner, with what it was waiting on, not waited out in silence. The
