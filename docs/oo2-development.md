@@ -38,7 +38,7 @@ There is one archive for each platform: `linux-x86_64`, `linux-arm64` and `macos
 beside it. Download both, check the sum, and unpack the archive wherever you like:
 
 ```
-V=0.10.0
+V=0.11.0
 P=linux-x86_64                       # or linux-arm64, or macos-universal
 U=https://assets.oneoffendeavors.com/oo-2/sdk/$V
 curl -fLO $U/oo2-sdk-$V-$P.tar.gz
@@ -52,7 +52,18 @@ Put the `export` line in your shell's profile, or give `OO2SDK=...` to make each
 above. A Mac marks a file a browser downloads, and then won't run the SDK's tools; if that happens, clear the mark
 with `xattr -dr com.apple.quarantine $OO2SDK`.
 
-**What's new in 0.10.0.** Its compiler is oocc 1.15, its card OODOS 2.16 and its kit `oo2/0.16`. What you will
+**What's new in 0.11.0.** Its card is OODOS 2.17; its compiler is still oocc 1.15, its kit `oo2/0.16` and its OOGS as
+in 0.10.0. What you will notice:
+
+- **Threads work:** OODOS 2.17 has the thread calls, so a program using oocc's `<threads.h>` runs on this SDK's card.
+  A program runs up to eight threads, the main one counted, which share its memory, files and console and run on
+  either CPU, with locks and waits between them. OODOS's own calls are `th_start`, `th_join` and the rest
+  (`TH_START` to `TH_WAKE`, group $04's interface 5). The program still ends as a whole: `exit` from any thread, a
+  fault in any thread, or Break ends every thread.
+- **OODOS 2.17's `PLAY`** plays SID, WAV, MP3 and MOD files from the shell. Its
+  [CHANGELOG](https://github.com/jeffersonjhunt/oodos/blob/main/CHANGELOG.md) has the whole list.
+
+**What was new in 0.10.0.** Its compiler is oocc 1.15, its card OODOS 2.16 and its kit `oo2/0.16`. What you will
 notice:
 
 - **oocc 1.15:** C11's threads in the C library (`<threads.h>`, `timespec_get`), and a library that threads may
@@ -64,8 +75,8 @@ notice:
   and the records it writes may still change. A program with no threads is a little larger (72 to 96 bytes) and a
   little slower, by each stream's lock. Its [CHANGELOG](https://github.com/jeffersonjhunt/oocc/blob/main/CHANGELOG.md)
   has the whole list, and what a program that relied on the old behaviour notices.
-- **`<threads.h>` builds, but OODOS's thread calls arrive with OODOS 2.17,** so a program that uses threads needs a
-  2.17 card; on this SDK's 2.16 card it has no calls behind it.
+- **`<threads.h>` builds;** OODOS's thread calls came with OODOS 2.17, so a program that uses threads needs SDK 0.11.0
+  or later and its 2.17 card.
 - **OODOS 2.16:** two CPUs (the dual-816 CPU card: programs run on both, and new and woken ones go to the less loaded
   one), `BENCH`, a benchmark of the whole machine, `PATH` alone saying where programs are found, `SET` and the
   Environment file, paths up to 511 characters, and cards of 128 MB. Its
