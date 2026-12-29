@@ -111,14 +111,22 @@ and file names this file must not:
   (house rule 41). Nothing is added to the fleet's gate tool, its image or a build host for one project, and no
   credential goes into a gate job. Another base image, or anything about the registry or the runners, goes to the
   owner.
-- **Still on the fleet's gate tool,** `~/.config/sdlc/tools/gate.sh --host any`, under a host's own lock
-  ([tools/README.md](tools/README.md) has OOCS's patterns): each repo's fallback when the runner is out of reach;
-  ooe-6502's gate, which has not moved; oocs's SDK build and oo-2's; a full check on a second architecture;
-  oobasic's `make test-oo2` beside an oodos change, from an oobasic checkout; and anything timed. The hosts are a
-  local setting, never named in a repo.
-- **A timed run** (a bench, a speed comparison, a figure set against a target) runs on one named quiet host through
-  the gate tool (`--host NAME`), the baseline and the change back to back in one logged run, and its results name
-  the host's settings: "linux <kernel> on <CPU> using docker <version>" (the owner, 2026-12-28).
+- **Timed runs go on the runner too** (the owner, 2026-12-28): `forge.py gate start REPO --ref B --sha S --cmd
+  "<the measuring command>"`. The job holds the host's gate lock for its whole length and starts clean; a custom
+  command leaves no mark, which is right for a measurement. A job is cut off at 90 minutes, its wait for the lock
+  included, so the command has about an hour. A job's checkout is one commit, so a baseline against a change is two
+  runs. Figures from the runner are not comparable with older ones taken through `gate.sh`: take the baseline again
+  there. Take a figure twice before trusting it (the runner's spread is not measured yet). The results name the
+  host's settings: "linux <kernel> on <CPU> using docker <version>".
+- **If the runner is down, tell the owner.** There is no fallback to the gate tool.
+- **What is left on the fleet's gate tool,** `~/.config/sdlc/tools/gate.sh --host`, because the runner cannot do it
+  yet ([tools/README.md](tools/README.md) has OOCS's patterns): ooe-6502's gate, until it moves; oocs's SDK build and
+  anything in oo-2 (neither has a gate workflow); oofs's `tools/fuse-check.sh` (it needs Docker and a device); a
+  check on a second architecture (oocc's `ci/remote.sh` and `ci/oodos-suites.sh`); and a run that needs more than
+  about an hour. This is what is left to move, not a standing exception: "nothing should use gate.sh anymore when
+  we are done" (the owner, 2026-12-28). The hosts are a local setting, never named in a repo.
+- **oobasic's `make test-oo2` beside an unmerged oodos change:** push an oobasic branch whose `OODOS_PIN` names the
+  oodos commit (any pushed commit can be fetched by its id), and gate that branch on the runner.
 - **One review round per pull request** (the owner, 2026-12-28). Only a finding that means a wrong or unsafe
   result blocks the merge; the rest go to one follow-up issue, not another builder round. No fresh review of fix
   commits.
