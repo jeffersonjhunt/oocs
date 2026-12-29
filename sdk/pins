@@ -3,18 +3,18 @@
 # oodos2-<version>.sha256). It may be newer than the one the assets site's latest.json names, released but not yet
 # published: stage.sh only notes the difference. A line is NAME=value; '#' starts a comment.
 
-SDK_VERSION=0.10.0
+SDK_VERSION=0.11.0
 
 OOCC_PIN=faeda5c2cf0a9a10feca80357fe3b7023c5c12ea
-OODOS_PIN=c5d659f2c58e06737021162e86d5476e80f8470f
-OOFS_PIN=cd7caa77128e56885f99586399e7505c7fb6d5d7
+OODOS_PIN=b0758325e061daf1239f157f99fecd62f6c03ee7
+OOFS_PIN=a0f65ec492a3cd1e56c492f5c67de0080957efd9
 OOE6502_PIN=0a84ab89fea31826f9f506e978d10a5141f820b7
 OOGS_PIN=8bb7908b5e3ca6e9bfac8750dd12aec27e4a542e
 
 KIT=oo2/0.16
 
-CARD_VERSION=2.16
-CARD_URL=https://assets.oneoffendeavors.com/oo-2/oodos/2.16/oodos2-2.16.img.gz
-CARD_GZ_SHA256=471eaa05e08fd8be96f01a7a7084a4abdc3c6ca28e5eacb59556b392ba661540
-CARD_IMG_SHA256=5c6fa05b63e7d65bbbe4e23ebe637a575b5681d309378f0339e25121d3f926a1
+CARD_VERSION=2.17
+CARD_URL=https://assets.oneoffendeavors.com/oo-2/oodos/2.17/oodos2-2.17.img.gz
+CARD_GZ_SHA256=a8d7dc776124053ff574b47cce7d4efaf264b2a850907433c62bfa2a42c1a7a2
+CARD_IMG_SHA256=ad370c0754c40dd756321ab37adb7889c06e1d0e52a868f7c36db62620c24285
 CARD_LATEST=https://assets.oneoffendeavors.com/oo-2/oodos/latest.json
