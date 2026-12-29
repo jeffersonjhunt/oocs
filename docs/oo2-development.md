@@ -38,7 +38,7 @@ There is one archive for each platform: `linux-x86_64`, `linux-arm64` and `macos
 beside it. Download both, check the sum, and unpack the archive wherever you like:
 
 ```
-V=0.9.0
+V=0.10.0
 P=linux-x86_64                       # or linux-arm64, or macos-universal
 U=https://assets.oneoffendeavors.com/oo-2/sdk/$V
 curl -fLO $U/oo2-sdk-$V-$P.tar.gz
@@ -52,7 +52,30 @@ Put the `export` line in your shell's profile, or give `OO2SDK=...` to make each
 above. A Mac marks a file a browser downloads, and then won't run the SDK's tools; if that happens, clear the mark
 with `xattr -dr com.apple.quarantine $OO2SDK`.
 
-**What's new in 0.9.0.** Its compiler is still oocc 1.14, its card OODOS 2.14.1 and its kit `oo2/0.15`; its OOGS
+**What's new in 0.10.0.** Its compiler is oocc 1.15, its card OODOS 2.16 and its kit `oo2/0.16`. What you will
+notice:
+
+- **oocc 1.15:** C11's threads in the C library (`<threads.h>`, `timespec_get`), and a library that threads may
+  share: the heap, the streams, `atexit`'s tables and the OO-AP are locked once a second thread has existed, and each
+  thread has its own `errno`. Its fixes: a compound literal in a function has automatic storage, a later union
+  member's initializer replaces the whole union, a designator may name an anonymous member's, `printf`'s `%#o`, the
+  format check's `hh` and `%n`, and CC65.816 at `-O` in time on large functions. **Objective-C** from source (`.m`
+  files, classes, categories, protocols and message expressions) is a **preview until oocc 2.0**: what it compiles
+  and the records it writes may still change. A program with no threads is a little larger (72 to 96 bytes) and a
+  little slower, by each stream's lock. Its [CHANGELOG](https://github.com/jeffersonjhunt/oocc/blob/main/CHANGELOG.md)
+  has the whole list, and what a program that relied on the old behaviour notices.
+- **`<threads.h>` builds, but OODOS's thread calls arrive with OODOS 2.17,** so a program that uses threads needs a
+  2.17 card; on this SDK's 2.16 card it has no calls behind it.
+- **OODOS 2.16:** two CPUs (the dual-816 CPU card: programs run on both, and new and woken ones go to the less loaded
+  one), `BENCH`, a benchmark of the whole machine, `PATH` alone saying where programs are found, `SET` and the
+  Environment file, paths up to 511 characters, and cards of 128 MB. Its
+  [CHANGELOG](https://github.com/jeffersonjhunt/oodos/blob/main/CHANGELOG.md) has the whole list.
+- **OOGS's texture columns are faster:** `gsr_cols` reads a post's texture once, so a full 320-wide view at mid
+  distance costs about 1,483 cycles a column, where it cost about 1,521 (46.4 ms a frame, where it was 47.6).
+- **The kit `oo2/0.16`** is the OO-2 with the dual-816 CPU card, whose second CPU is optional; the emulator runs two
+  busy CPUs faster than before.
+
+**What was new in 0.9.0.** Its compiler is still oocc 1.14, its card OODOS 2.14.1 and its kit `oo2/0.15`; its OOGS
 has its code in a bank of its own. What you will notice:
 
 - **OOGS's code is in `LIBCODE2`**, the second library bank, not in `LIBCODE` beside the C library's: the C library
