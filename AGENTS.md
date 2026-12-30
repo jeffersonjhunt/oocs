@@ -18,7 +18,7 @@ Rules for any agent working on the One Off Computer System. The repos are listed
 
 ## How work is run
 
-The OOCS repositories follow the **sdlc skill** (code-monkeys, 1.6.0 or later) and its coordination pattern: the work
+The OOCS repositories follow the **sdlc skill** (code-monkeys, 1.14.0 or later) and its coordination pattern: the work
 is tracked in Gitea, agents work under their own accounts, `main` is protected and the owner merges pull requests, and
 nothing a user sees is released until the owner has used it and accepted it. These settings switch it on:
 
@@ -27,7 +27,7 @@ tracker: gitea
 release.model: train
 roles.coordinator: claude-coord
 roles.builder: claude-builder
-skill.min_version: 1.10.0
+skill.min_version: 1.14.0
 setup.roles: coordinated
 setup.model: none
 setup.accepted: 2026-12-25
@@ -69,7 +69,7 @@ What OOCS uses from the machine's environment sheet (`~/.config/sdlc/environment
 and file names this file must not:
 
 - **the forge** and the two agents' accounts, with the token and board settings files it names;
-- **the hosts for heavy runs**, a local setting read by the gate tool's `--host`;
+- **the build hosts** behind the Actions runner, a local setting, never named in a repo;
 - **the Mac build and test host**, for the Mac app at a publish;
 - **the assets site** for release binaries;
 - **the GitHub mirror**, which a job feeds.
@@ -83,8 +83,9 @@ and file names this file must not:
   `make test-oo2` at that oodos commit; an oobasic change to what it does on OODOS also runs against current oodos
   `main`, not only its pin. **The emulator is pinned:** oocc, oodos, oobasic and oogs each name an ooe-6502
   commit in a pin file of their own, and an ooe-6502 change reaches one of them only when its pin moves, which is a
-  commit in that repository gated with no names (the whole gate). To try an ooe-6502 change in oodos before it
-  merges, give oodos's check that build (`OOE_6502_BUILD`).
+  commit in that repository gated with no names (the whole gate). ooe-6502 gates on the runner too. To try an
+  ooe-6502 change in oodos before it merges, push an oodos branch whose pin file names the ooe-6502 commit and gate
+  it on the runner; at a desk, oodos's check takes that build as `OOE_6502_BUILD`.
 - **Siblings come from the forge at their pins,** never from a clone beside the worktree.
 
 ## Testing, in proportion
@@ -92,9 +93,9 @@ and file names this file must not:
 - While building, run only the suites the change touches.
 - **One gate per branch**, at its end; after a small fix, rerun only what it touches. Each repo's AGENTS.md names
   its gate. The full check runs for a release, once.
-- **The gate of record is a run on the fleet's Actions runner** for oofs, oocc, oodos, oobasic and oogs (the
-  owner, 2026-12-28): the branch is pushed, then the sdlc skill's `forge.py gate start REPO --ref BRANCH --sha SHA
-  --args "NAMES"` and `forge.py gate wait REPO RUN --limit SECONDS` (0 passed, 1 not passed, 4 the limit: wait
+- **The gate of record is a run on the fleet's Actions runner** for oofs, oocc, oodos, oobasic, oogs and ooe-6502
+  (the owner, 2026-12-28): the branch is pushed, then the sdlc skill's `forge.py gate start REPO --ref BRANCH --sha
+  SHA --args "NAMES"` and `forge.py gate wait REPO RUN --limit SECONDS` (0 passed, 1 not passed, 4 the limit: wait
   again). The run tests the pushed commit, not a worktree. **The agent names what it tests**, from the repo's own
   way of saying what changed (oocc's and oodos's `changed --list`; oobasic's and oogs's suites). The mark `gate` on
   the commit records the names, and the owner reads it at the merge; a run with `--cmd` is a try and marks nothing.
@@ -107,32 +108,35 @@ and file names this file must not:
     `NOT run:` for it.
   - **A desk run is a quick check, not the gate.** Desk state (an old build folder, a cache, a variable in the
     shell) can make it pass on stale inputs; the runner starts clean every time.
+  - **One gate run on a pull request's final commit,** not several.
+- **The runner's jobs** (gate scaffold 4, sdlc 1.14.0; the owner, 2026-12-30): **an ordinary gate shares its
+  host with one other job,** holding the host's gate lock shared. **Each job is capped at 12 cores and 14 GB,** a
+  quiet one too: `nproc` still says 24, so a build that sizes itself by `nproc` uses at most 12.
 - **A tool a gate needs goes in that repo's own `tools/builder/Dockerfile`,** by a pull request to that repo
-  (house rule 41). Nothing is added to the fleet's gate tool, its image or a build host for one project, and no
+  (house rule 41). Nothing is added to the runner, its image or a build host for one project, and no
   credential goes into a gate job. Another base image, or anything about the registry or the runners, goes to the
   owner.
-- **Timed runs go on the runner too** (the owner, 2026-12-28): `forge.py gate start REPO --ref B --sha S --cmd
-  "<the measuring command>"`. The job holds the host's gate lock for its whole length and starts clean; a custom
-  command leaves no mark, which is right for a measurement. A job is cut off at 90 minutes, its wait for the lock
-  included, so the command has about an hour. A job's checkout is one commit, so a baseline against a change is two
-  runs. Figures from the runner are not comparable with older ones taken through `gate.sh`: take the baseline again
-  there. Take a figure twice before trusting it (the runner's spread is not measured yet). The results name the
-  host's settings: "linux <kernel> on <CPU> using docker <version>".
-- **If the runner is down, tell the owner.** There is no fallback to the gate tool.
-- **What is left on the fleet's gate tool,** `~/.config/sdlc/tools/gate.sh --host`, because the runner cannot do it
-  yet ([tools/README.md](tools/README.md) has OOCS's patterns): ooe-6502's gate, until it moves; oocs's SDK build and
-  anything in oo-2 (neither has a gate workflow); oofs's `tools/fuse-check.sh` (it needs Docker and a device); a
-  check on a second architecture (oocc's `ci/remote.sh` and `ci/oodos-suites.sh`); and a run that needs more than
-  about an hour. This is what is left to move, not a standing exception: "nothing should use gate.sh anymore when
-  we are done" (the owner, 2026-12-28). The hosts are a local setting, never named in a repo.
+- **Timed runs go on the runner too** (the owner, 2026-12-28), **and ask for a quiet host** (the owner,
+  2026-12-30): `forge.py gate start REPO --ref B --sha S --cmd '<the bench>' --quiet-host`, or `/gate/gate-quiet
+  CMD...` around the one timed step inside a command. Nothing else runs on the host while it has it. A timing taken
+  without asking ran beside another job and is not comparable. The job starts clean; a custom command leaves no
+  mark, which is right for a measurement. A job is cut off at 90 minutes, its wait for the lock included, so the
+  command has about an hour. A job's checkout is one commit, so a baseline against a change is two runs. Figures
+  taken before the caps and the quiet host (through `gate.sh`, or on the runner before 2026-12-30) are not
+  comparable with those taken now: take the baseline again. Take a figure twice before trusting it (the runner's
+  spread is not measured yet). The results name the host's settings: "linux <kernel> on <CPU> using docker <version>".
+- **If the runner is down, tell the owner.** There is no fallback.
+- **`gate.sh` is gone** (the owner, 2026-12-30: "we are DONE with gate.sh, nothing uses it, it needs to die"). It
+  only prints an error. Anything without a gate on the runner (oocs's SDK build, anything in oo-2, a check on a
+  second architecture, a run that needs more than about an hour) goes to the owner first, before it starts.
 - **oobasic's `make test-oo2` beside an unmerged oodos change:** push an oobasic branch whose `OODOS_PIN` names the
   oodos commit (any pushed commit can be fetched by its id), and gate that branch on the runner.
 - **One review round per pull request** (the owner, 2026-12-28). Only a finding that means a wrong or unsafe
   result blocks the merge; the rest go to one follow-up issue, not another builder round. No fresh review of fix
   commits.
 - **No wall-clock time in a test, gate, bench or profile** (the owner, 2026-12-18). Compare content, never file
-  dates, and never check that a clock was set. Tools that stamp a time follow `SOURCE_DATE_EPOCH`, which the gate tool
-  sets to the fixed test time; a test about dates sets its own clock and says so in its name. When a result varies
+  dates, and never check that a clock was set. Tools that stamp a time follow `SOURCE_DATE_EPOCH`, which the gate sets
+  to the fixed test time; a test about dates sets its own clock and says so in its name. When a result varies
   between runs, suspect the clock first.
 - No mutation tests, must-fail cases, or pinned sizes, counts or times by default. A measurement is reported, not
   pinned.
@@ -142,11 +146,11 @@ and file names this file must not:
 - Never loosen a test to make it pass. If one fails, find out whether `main` fails it too, and say so.
 - A content change (words, a card's name) is a small job: the tests it maps to, nothing more.
 - **The time budget is what a gate takes today** (the owner, 2026-12-25: the real figures, not a target). On the
-  fleet's gate tool, before the move to the runner, a passing branch gate took, at the median of its recent runs: oodos 9 minutes, oobasic 9, ooe-6502 10, oocc 13;
-  oobasic's `make test-oo2` beside an oodos change, 9 more. These are from the gate logs on 2026-12-25, they
-  include any wait for the lock, and they are reported, not pinned: no test checks them. A gate that runs to
-  several times its figure is said to the owner, with what it was waiting on, not waited out in silence. The
-  full check for a release has not been measured.
+  old gate tool, before the move to the runner, a passing branch gate took, at the median of its recent runs:
+  oodos 9 minutes, oobasic 9, ooe-6502 10, oocc 13; oobasic's `make test-oo2` beside an oodos change, 9 more.
+  These are from the gate logs on 2026-12-25, they include any wait for the lock, and they are reported, not
+  pinned: no test checks them. A gate that runs to several times its figure is said to the owner, with what it was
+  waiting on, not waited out in silence. The full check for a release has not been measured.
 
 ## Releases and deploys
 
