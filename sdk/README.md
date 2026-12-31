@@ -42,7 +42,8 @@ ROM and the emulator's video card, and `LICENSES/ooe-6502/TRADEMARKS.md` says it
 Both stage the sources (`stage.sh`) from the repositories beside this checkout (`REPOS`, or `OOCC_REPO` and the
 rest; a missing one is cloned from GitHub), then run `make-sdk.sh` on the platform. The archives go to `build/sdk`
 unless `--out` says otherwise. `make-sdk.sh` ends by building two C programs (one linked with OOGS), making a font
-and putting them on a card with the SDK it made.
+and putting them on a card with the SDK it made; with the emulator, it also boots a card with `oo2-test`, once with
+`--ooap` (`AP_INFO` reports the OO-AP) and once without it (no card): `oo2_test_ooap_on`.
 
 ## A new version
 

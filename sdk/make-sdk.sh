@@ -199,6 +199,35 @@ python3 -I "$sdk/bin/oo2-mkcard" --base "$work/hello.img" --get "SYSTEM.OOF=$wor
 "$sdk/bin/oofs" "$work/hello.oof" ls System/Commands | grep -q GSHELLO
 "$sdk/bin/oofs" "$work/hello.oof" ls / | grep -q FIXED.PSF
 
+# oo2_test_ooap_on: oo2-test --ooap starts the emulator with the OO-AP fitted, and without it the slot is empty. A
+# program started on COM1 says what AP_INFO gives: the card's ID ($51) with the option, "no card" without it. (Not on
+# a build with no emulator.) --timeout only bounds a step, for a platform built under emulation.
+if [ $emulator = yes ]; then
+    echo "== oo2_test_ooap_on: oo2-test --ooap fits the OO-AP, and without it there is none"
+    cat > "$work/apinfo.c" << 'EOF'
+#include <stdio.h>
+#include <os.h>
+int main(void)
+{
+    struct ap_info a;
+    a.len = sizeof a;
+    if (ap_info(&a) || !(a.flags & APF_CARD))
+        printf("apinfo: no card\n");
+    else
+        printf("apinfo: card %X\n", a.id);
+    return 0;
+}
+EOF
+    "$sdk/bin/cl65" -t oodos -O -o "$work/APINFO.816" "$work/apinfo.c" os.lib
+    python3 -I "$sdk/bin/oo2-mkcard" --command "APINFO=$work/APINFO.816" "$work/apinfo.img"
+    printf '%s\n' 'fail apinfo: no card' 'wait SYSTEM:/> ' 'type APINFO\r' 'wait apinfo: card 51' > "$work/ooap-on.test"
+    printf '%s\n' 'fail apinfo: card' 'wait SYSTEM:/> ' 'type APINFO\r' 'wait apinfo: no card' > "$work/ooap-off.test"
+    python3 -I "$sdk/bin/oo2-test" --ooap --timeout 600 --transcript "$work/ooap-on.log" \
+        "$work/apinfo.img" "$work/ooap-on.test"
+    python3 -I "$sdk/bin/oo2-test" --timeout 600 --transcript "$work/ooap-off.log" \
+        "$work/apinfo.img" "$work/ooap-off.test"
+fi
+
 echo "== the archive"
 find "$sdk" -exec chmod u+w,go-w {} +
 (cd "$work" && tar -czf "$out/$name.tar.gz" "$name")

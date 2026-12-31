@@ -560,6 +560,15 @@ Its exit status is 0 when every step passed and 1 when one failed, with the step
 printed. Each step that runs the machine fails after 60 seconds of your computer's time (`--timeout`). Run it from
 `make test`, and in CI.
 
+**The OO-AP.** The machine starts without the OO-AP, the OO-2's optional math card: its slot is empty and `AP_INFO`
+says there is no card. `--ooap` fits it, for a test of a program that uses it:
+
+```
+$OO2SDK/bin/oo2-test --ooap --transcript build/test.log build/prog.img test/prog.test
+```
+
+`oo2-run` passes the emulator's options on, so `oo2-run build/prog.img --ooap` fits it too.
+
 **Keys go where a program reads them.** A program that reads input events (`IN_READ`) gets the USB keyboard's keys
 and the mouse: use `key`, `usb` and `mouse`. A program that reads the console (`getchar`, `con_getc`) gets COM1's
 characters and, unless another program has taken them, the USB keyboard's: `type` or `usb`. The shell reads the
