@@ -150,10 +150,10 @@ Written from what was done for SDK 0.6.0 (oocs issue 47, pull request 48); how i
    ([oo2-development.md](oo2-development.md)) with the new `V=` and "What's new"; the examples' Makefiles.
 3. **Build** all three platforms, then **check each archive on a clean machine** by the guide: its sha256, then the
    starter's and gs-hello's `make test`. The archives uploaded are built at a desk (linux-x86_64, and linux-arm64
-   natively on an ARM desk) and on a Mac (macOS), on the owner's word. The runner checks the desk's linux-x86_64
-   archive: a run of oocs's workflow with `--cmd 'sh sdk/build-linux.sh --out /tmp/sdk linux-x86_64'` on the
-   branch's commit ([sdk/README.md](../sdk/README.md#building)) prints its sha256, which is to match the desk's
-   once the build is reproducible (it is not yet: sdk/README.md says what differs).
+   natively on an ARM desk) and on a Mac (macOS), on the owner's word. The runner checks that the archive builds
+   natively on Intel: a run of oocs's workflow with `--cmd 'sh sdk/build-linux.sh --out /tmp/sdk linux-x86_64'` on
+   the branch's commit ([sdk/README.md](../sdk/README.md#building)). Its sha256 differs from the desk's (the same
+   code, linked in another order); each platform's archive gets its own published sha256 (the owner, 2026-12-30).
 4. A pull request "SDK <v>". The coordinator **uploads** the archives to
    `https://assets.oneoffendeavors.com/oo-2/sdk/<v>/`, each with its `.sha256`, and fetches them back and checks
    them. The pull request is best merged after the upload, so the guide never names an archive that isn't there.
