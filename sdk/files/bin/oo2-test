@@ -2,7 +2,7 @@
 """oo2-test: run an OO-2 card headless in the command-line emulator, by a script: keys typed (on the USB keyboard
 or COM1), the mouse, text waited for, and the screen checked.
 
-    oo2-test [--timeout SECONDS] [--screen-limit MS] [--transcript FILE] [--keep] CARD.img SCRIPT
+    oo2-test [--timeout SECONDS] [--screen-limit MS] [--transcript FILE] [--keep] [--ooap] CARD.img SCRIPT
 
 The machine boots a copy of CARD (the card isn't changed) as fast as this computer can run it, driven through the
 emulator's debugger. SCRIPT is one step a line, done in order:
@@ -47,7 +47,8 @@ The exit status is 0 when every step passed, 1 when one failed (the step, why, a
 printed), 2 for a usage error. --timeout (default 60 s of this computer's time) bounds each step that runs the
 machine; --screen-limit (default 10000 ms of the OO-2's time, not this computer's) bounds each wait-screen.
 --transcript writes all the emulator printed to FILE; --keep keeps the card's copy and the screens, their
-folder printed. Python 3.9 or later, its standard library only.
+folder printed. --ooap fits the OO-AP, the OO-2's math card, in module 5 (the emulator's own --ooap): without it the
+slot is empty and AP_INFO says there is no card. Python 3.9 or later, its standard library only.
 """
 
 import argparse
@@ -330,6 +331,7 @@ def main(argv):
                     help="machine milliseconds each wait-screen may run (default 10000)")
     ap.add_argument("--transcript", help="write what the emulator printed here")
     ap.add_argument("--keep", action="store_true", help="keep the card's copy and the screens")
+    ap.add_argument("--ooap", action="store_true", help="fit the OO-AP math card (the emulator's --ooap)")
     ap.add_argument("card")
     ap.add_argument("script")
     a = ap.parse_args(argv)
@@ -345,6 +347,8 @@ def main(argv):
     shutil.copyfile(a.card, card)
     args = [emulator, "--machine", os.path.join(SDK, c["MACHINE"]), "--clock", "0", "--sd", card, "--halt",
             "--timeout", str(int(a.timeout * (len(steps) + 2)))]
+    if a.ooap:
+        args.append("--ooap")
     for _, word, rest in steps:
         if word == "fail":
             args += ["--exit-on", rest]
