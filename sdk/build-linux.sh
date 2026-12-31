@@ -6,6 +6,8 @@
 #
 # PLATFORM is linux-x86_64 or linux-arm64 (both by default). DIR (default build/sdk in this checkout) gets each
 # oo2-sdk-<version>-<platform>.tar.gz, its .sha256 and its build's log. The sources come by sdk/pins (stage.sh).
+# Every build is from nothing (--no-cache): a result kept in the Docker host's cache from another day's build of the
+# same pins would otherwise be given back, as it was on a build host for the first runner runs (oocs issue 75).
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 # the build images, by digest: manylinux_2_28 (glibc 2.28, GCC 14, CMake 4) as of 2026-12-09
@@ -29,7 +31,7 @@ for p in "$@"; do
         *) echo "build-linux.sh: no platform $p" >&2; exit 2 ;;
     esac
     echo "== $p ($arch): $out/$p.log"
-    if ! docker buildx build --platform "$arch" --build-arg "PLATFORM=$p" --build-arg "BASE=$base" --progress plain \
+    if ! docker buildx build --no-cache --platform "$arch" --build-arg "PLATFORM=$p" --build-arg "BASE=$base" --progress plain \
             -f "$here/linux.Dockerfile" --output "type=local,dest=$out" "$stage/ctx" > "$out/$p.log" 2>&1; then
         tail -30 "$out/$p.log"
         echo "build-linux.sh: $p failed (the log: $out/$p.log)" >&2
