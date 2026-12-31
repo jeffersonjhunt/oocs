@@ -35,12 +35,20 @@ ROM and the emulator's video card, and `LICENSES/ooe-6502/TRADEMARKS.md` says it
 
 - **Linux:** `sdk/build-linux.sh [--out DIR] [linux-x86_64] [linux-arm64]`, with Docker. Each is built in the
   manylinux_2_28 image for its architecture (glibc 2.28, a current GCC and CMake), named by its digest; the other
-  architecture runs under emulation (buildx).
+  architecture runs under emulation (buildx). **For a release they are built on the fleet's Actions runner,** in
+  oocs's gate workflow, whose job has the build host's Docker (`tools/builder/README.md`), as a run of its own:
+
+      forge.py gate start oocs --ref BRANCH --sha SHA \
+          --cmd 'sh sdk/build-linux.sh --out /tmp/sdk linux-x86_64 linux-arm64 && ls -l /tmp/sdk'
+
+  The run's log ends with each archive's sha256. In the job the siblings come from the forge (below), with no
+  login. The workflow keeps no files of a run: the archives are not kept as the run's artifacts (oocs issue 75).
 - **macOS:** `sdk/build-macos.sh [--out DIR] [--without-emulator]`, on a Mac with the Command Line Tools and CMake.
   Each tool is built for arm64 and x86_64 and joined by `lipo`, for macOS 11 and later.
 
 Both stage the sources (`stage.sh`) from the repositories beside this checkout (`REPOS`, or `OOCC_REPO` and the
-rest; a missing one is cloned from GitHub), then run `make-sdk.sh` on the platform. The archives go to `build/sdk`
+rest; a missing one is cloned into the cache from `SIBLING_URL`, else in a runner's job from the job's own forge,
+else from GitHub), then run `make-sdk.sh` on the platform. The archives go to `build/sdk`
 unless `--out` says otherwise. `make-sdk.sh` ends by building two C programs (one linked with OOGS), making a font
 and putting them on a card with the SDK it made; with the emulator, it also boots a card with `oo2-test`, once with
 `--ooap` (`AP_INFO` reports the OO-AP) and once without it (no card): `oo2_test_ooap_on`.
