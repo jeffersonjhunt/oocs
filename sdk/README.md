@@ -35,14 +35,19 @@ ROM and the emulator's video card, and `LICENSES/ooe-6502/TRADEMARKS.md` says it
 
 - **Linux:** `sdk/build-linux.sh [--out DIR] [linux-x86_64] [linux-arm64]`, with Docker. Each is built in the
   manylinux_2_28 image for its architecture (glibc 2.28, a current GCC and CMake), named by its digest; the other
-  architecture runs under emulation (buildx). **For a release they are built on the fleet's Actions runner,** in
-  oocs's gate workflow, whose job has the build host's Docker (`tools/builder/README.md`), as a run of its own:
+  architecture runs under emulation (buildx). **For a release** the archives uploaded are built at a desk (both
+  Linux ones; the arm64 one natively on an ARM desk) and on a Mac (macOS), on the owner's word. **The fleet's Actions
+  runner builds linux-x86_64 natively, to check the desk's archive by its sum:** a run of oocs's gate workflow,
+  whose job has the build host's Docker (`tools/builder/README.md`):
 
       forge.py gate start oocs --ref BRANCH --sha SHA \
-          --cmd 'sh sdk/build-linux.sh --out /tmp/sdk linux-x86_64 linux-arm64 && ls -l /tmp/sdk'
+          --cmd 'sh sdk/build-linux.sh --out /tmp/sdk linux-x86_64'
 
-  The run's log ends with each archive's sha256. In the job the siblings come from the forge (below), with no
-  login. The workflow keeps no files of a run: the archives are not kept as the run's artifacts (oocs issue 75).
+  The run's log ends with the archive's sha256. **The build is not reproducible yet** (oocs issue 75): the
+  archive's file times, the libraries, the programs and a `.pyc` differ from one build to the next, so until that
+  is fixed the two sums do not match and the check is of the build, not of the bytes. In the job the siblings come
+  from the forge (below), with no login. A run keeps no files, so the archive uploaded is the desk's.
+  The build hosts have no arm64 emulation, and get none (the owner, 2026-12-30): linux-arm64 is never a runner run.
 - **macOS:** `sdk/build-macos.sh [--out DIR] [--without-emulator]`, on a Mac with the Command Line Tools and CMake.
   Each tool is built for arm64 and x86_64 and joined by `lipo`, for macOS 11 and later.
 

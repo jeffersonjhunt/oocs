@@ -127,9 +127,10 @@ and file names this file must not:
   spread is not measured yet). The results name the host's settings: "linux <kernel> on <CPU> using docker <version>".
 - **If the runner is down, tell the owner.** There is no fallback.
 - **`gate.sh` is gone** (the owner, 2026-12-30: "we are DONE with gate.sh, nothing uses it, it needs to die"). It
-  only prints an error. Anything without a gate on the runner (oocs's SDK build for macOS, anything in oo-2, a check
-  on a second architecture, a run that needs more than about an hour) goes to the owner first, before it starts.
-  The SDK's Linux archives are a run on the runner ([sdk/README.md](sdk/README.md#building)).
+  only prints an error. Anything without a gate on the runner (oocs's SDK archives for upload, anything in oo-2, a
+  check on a second architecture, a run that needs more than about an hour) goes to the owner first, before it starts.
+  The runner builds the SDK's linux-x86_64 archive only, to check the desk's by its sum; the archives uploaded come
+  from a desk (Linux) and a Mac (macOS), on the owner's word ([sdk/README.md](sdk/README.md#building)).
 - **oobasic's `make test-oo2` beside an unmerged oodos change:** push an oobasic branch whose `OODOS_PIN` names the
   oodos commit (any pushed commit can be fetched by its id), and gate that branch on the runner.
 - **One review round per pull request** (the owner, 2026-12-28). Only a finding that means a wrong or unsafe
