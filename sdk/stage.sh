@@ -9,8 +9,11 @@
 # TRADEMARKS.md) and PINS (the pins, with each commit's date and subject). The repositories are read from REPOS
 # (default: the folder holding this oocs checkout's main repository), or each from its own variable: OOCC_REPO,
 # OODOS_REPO, OOFS_REPO, OOE6502_REPO, OOGS_REPO.
-# A repository that isn't there is cloned, bare, from GitHub into the cache. Each pin must be on its repository's
-# main (origin/main where there is one). Downloads are cached in ${XDG_CACHE_HOME:-~/.cache}/oocs/sdk.
+# A repository that isn't there is cloned, bare, into the cache, from the first of: SIBLING_URL (where the
+# repositories are; NAME is put after it); the job's own forge, in a job on the fleet's Actions runner (its
+# GITHUB_SERVER_URL and the owner's part of GITHUB_REPOSITORY, read there with no login); GitHub. Each pin must be
+# on its repository's main (origin/main where there is one). Downloads are cached in
+# ${XDG_CACHE_HOME:-~/.cache}/oocs/sdk.
 set -eu
 
 [ $# -eq 1 ] || { echo "usage: sdk/stage.sh STAGE" >&2; exit 2; }
@@ -34,8 +37,15 @@ repo() {
     if ! git -C "$dir" rev-parse --git-dir > /dev/null 2>&1; then
         dir=$cache/$name.git
         if [ ! -d "$dir" ]; then
-            echo "stage: $name: no repository here; cloning https://github.com/jeffersonjhunt/$name" >&2
-            git clone -q --bare "https://github.com/jeffersonjhunt/$name" "$dir"
+            if [ -n "${SIBLING_URL:-}" ]; then
+                url=${SIBLING_URL%/}/$name
+            elif [ -n "${GITHUB_SERVER_URL:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ]; then
+                url=$GITHUB_SERVER_URL/${GITHUB_REPOSITORY%/*}/$name.git
+            else
+                url=https://github.com/jeffersonjhunt/$name
+            fi
+            echo "stage: $name: no repository here; cloning $url" >&2
+            GIT_TERMINAL_PROMPT=0 git clone -q --bare "$url" "$dir"
         fi
         git -C "$dir" fetch -q origin '+refs/heads/main:refs/heads/main' 2>/dev/null || true
     fi
