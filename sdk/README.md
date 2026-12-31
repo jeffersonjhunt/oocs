@@ -43,9 +43,10 @@ ROM and the emulator's video card, and `LICENSES/ooe-6502/TRADEMARKS.md` says it
       forge.py gate start oocs --ref BRANCH --sha SHA \
           --cmd 'sh sdk/build-linux.sh --out /tmp/sdk linux-x86_64'
 
-  The run's log ends with the archive's sha256. **The build is not reproducible yet** (oocs issue 75): the
-  archive's file times, the libraries, the programs and a `.pyc` differ from one build to the next, so until that
-  is fixed the two sums do not match and the check is of the build, not of the bytes. In the job the siblings come
+  The run's log ends with the archive's sha256. **The build is not reproducible yet** (oocs issue 75): from one
+  build to the next the archive's file times, the libraries (`ar65` keeps each member's time) and a `.pyc` (its
+  source's time) differ, and the programs built on a build host differ from a desk's, so until that is fixed the
+  two sums do not match and the check is of the build, not of the bytes. In the job the siblings come
   from the forge (below), with no login. A run keeps no files, so the archive uploaded is the desk's.
   The build hosts have no arm64 emulation, and get none (the owner, 2026-12-30): linux-arm64 is never a runner run.
 - **macOS:** `sdk/build-macos.sh [--out DIR] [--without-emulator]`, on a Mac with the Command Line Tools and CMake.
