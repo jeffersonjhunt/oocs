@@ -38,7 +38,7 @@ There is one archive for each platform: `linux-x86_64`, `linux-arm64` and `macos
 beside it. Download both, check the sum, and unpack the archive wherever you like:
 
 ```
-V=0.11.0
+V=0.12.0
 P=linux-x86_64                       # or linux-arm64, or macos-universal
 U=https://assets.oneoffendeavors.com/oo-2/sdk/$V
 curl -fLO $U/oo2-sdk-$V-$P.tar.gz
@@ -52,7 +52,22 @@ Put the `export` line in your shell's profile, or give `OO2SDK=...` to make each
 above. A Mac marks a file a browser downloads, and then won't run the SDK's tools; if that happens, clear the mark
 with `xattr -dr com.apple.quarantine $OO2SDK`.
 
-**What's new in 0.11.0.** Its card is OODOS 2.17; its compiler is still oocc 1.15, its kit `oo2/0.16` and its OOGS as
+**What's new in 0.12.0.** Its compiler is oocc 1.16, with OO-AP 0.7's headers, and its emulator fits the OO-AP 0.7
+card; its card is still OODOS 2.17 and its kit `oo2/0.16`. What you will notice:
+
+- **The OO-AP at 0.7:** oocc's `include/ooap/` is OO-AP 0.7's (a 44-byte job, each operand with its own element width,
+  and new vector operations), and `oo2-test --ooap` and `oo2-run --ooap` fit the 0.7 card it describes. `<ooap.h>`'s
+  calls are unchanged, so a program that uses them builds as before.
+- **`__OOCC__` is a `long`:** from oocc 1.16 it has a byte for each part of the version (`0x011000`), and so has
+  ca65's `.VERSION`. `#if` and `.if` comparisons mean what they did; a program that keeps it in an `int`, prints it
+  with `%x` or places it with `.word` must use a `long`, `%lx` or `.dword`.
+- **oocc 1.16:** `NSString`, `NSMutableString` and `@"..."` literals (Objective-C is still a preview), lock points that
+  cost no call until a program's first thread, and CC65.816's read-only data in a bank of its own. Its
+  [CHANGELOG](https://github.com/jeffersonjhunt/oocc/blob/main/CHANGELOG.md) has the whole list.
+- **OOGS's jobs:** `gs/gsj.h` splits a frame's work into parts that run on both CPUs, and `gsr_cols_at` draws columns
+  from a job. Its [CHANGELOG](https://github.com/jeffersonjhunt/oogs/blob/main/CHANGELOG.md) has the whole list.
+
+**What was new in 0.11.0.** Its card is OODOS 2.17; its compiler is still oocc 1.15, its kit `oo2/0.16` and its OOGS as
 in 0.10.0. What you will notice:
 
 - **Threads work:** OODOS 2.17 has the thread calls, so a program using oocc's `<threads.h>` runs on this SDK's card.

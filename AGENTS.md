@@ -129,7 +129,8 @@ and file names this file must not:
 - **`gate.sh` is gone** (the owner, 2026-12-30: "we are DONE with gate.sh, nothing uses it, it needs to die"). It
   only prints an error. Anything without a gate on the runner (oocs's SDK archives for upload, anything in oo-2, a
   check on a second architecture, a run that needs more than about an hour) goes to the owner first, before it starts.
-  The runner builds the SDK's linux-x86_64 archive only, to check the desk's by its sum; the archives uploaded come
+  The runner builds the SDK's linux-x86_64 archive only, to check that it builds natively on Intel (its sum differs
+  from the desk's, and each platform's archive gets its own published sha256); the archives uploaded come
   from a desk (Linux) and a Mac (macOS), on the owner's word ([sdk/README.md](sdk/README.md#building)).
 - **oobasic's `make test-oo2` beside an unmerged oodos change:** push an oobasic branch whose `OODOS_PIN` names the
   oodos commit (any pushed commit can be fetched by its id), and gate that branch on the runner.
