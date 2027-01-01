@@ -103,8 +103,8 @@ and file names this file must not:
     its map, the workflow, `tools/builder/Dockerfile`), a move of any pin (the emulator's, a sibling's), and a
     change to code every suite runs (a library's modules, the interpreter's assembly). When unsure, no args. This
     wins over a repo's own `AGENTS.md` or map that says less, until its follow-up is done.
-  - **A job's checkout is one commit:** no history, no `origin/main`, root-owned, no Docker, nothing left from an
-    earlier run. What needs history (what changed, oocc's changelog check) is a desk check, and the run prints
+  - **A job's checkout is one commit:** no history, no `origin/main`, root-owned, no Docker (oofs's and oocs's
+    workflows ask for the build host's), nothing left from an earlier run. What needs history (what changed, oocc's changelog check) is a desk check, and the run prints
     `NOT run:` for it.
   - **A desk run is a quick check, not the gate.** Desk state (an old build folder, a cache, a variable in the
     shell) can make it pass on stale inputs; the runner starts clean every time.
