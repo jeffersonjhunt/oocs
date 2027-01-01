@@ -8,6 +8,8 @@ is a folder in `ooe-6502`: `oo1/1.0` for the OO-1, and one under `oo2/` for each
 - **The ROM BIOS**, whole (`bios.rom`) and as the even and odd halves the flash chips hold (`bios-even.rom`,
   `bios-odd.rom`), with its labels for the debugger (`bios.rom.lbl`).
 - **Licences**, such as the CC BY-SA licence of the font inside the BIOS.
+- **In the OO-1's kit only,** from OODOS 1.0: `diskdefs` (the cards' CP/M formats), `ooldr.lbl` (the loader's
+  labels) and GW-BASIC's licence.
 - **A MANIFEST**: the source commit of `oo-1` or `oo-2` that built it, the file each came from, and a sha256 for every
   file. `ooe-6502`'s `tools/check_kit.py` holds each kit to its MANIFEST, so a kit never changes once made.
 
@@ -31,7 +33,8 @@ that kit's BIOS.
 
 ## Making and carrying a kit
 
-1. `oo-2` (or `oo-1`) builds it: `tools/make_kit.py` writes the folder and its MANIFEST from a commit of its `main`.
+1. `oo-2` builds it: its `tools/make_kit.py` writes the folder and its MANIFEST from a commit of its `main`. (`oo-1` has
+   no such tool: its one kit, `oo1/1.0`, is frozen, and its MANIFEST names the `oo-1` tags its files came from.)
 2. `ooe-6502` takes the folder on a branch, as built, and `tools/check_kit.py` checks it.
 3. The users move to it, each on a branch: the web build (`apps/web/CMakeLists.txt`'s `EMU_OO2_KIT`), the Mac app
    (`apps/mac/project.yml`), and OODOS's tests where they name a kit.

@@ -12,8 +12,18 @@ built.
 | `oodos` | `oocc` | `OOCC_PIN`, the same file |
 | `oodos` | `oobasic` | `OOBASIC_PIN`, the same file |
 | `oodos` | `ooe-6502`'s test API, by version | `OODOS_TEST_API_PIN`, the same file: the oldest version its tests take |
+| `oodos` | `ooe-6502` | tools/toolchain/ooe-6502.pin: the emulator its check builds unless `OOE_6502_BUILD` names a build |
+| `oodos` | `ooap` | oodos2/ooap.pin |
 | `oobasic` | `oodos` | `OODOS_PIN`, its Makefile, for its tests under OODOS |
-| `oocs` | `oocc`, `oodos`, `oofs`, `ooe-6502`, a kit and the released OODOS card | [sdk/pins](../sdk/pins), what each OO-2 SDK is built from |
+| `oobasic` | `ooe-6502` | tools/ooe-6502.pin |
+| `oocc` | `ooe-6502` | util/run816/ooe-6502.pin |
+| `oocc` | `ooap` | util/run816/ooap.pin |
+| `oocc` | released OODOS cards, and the `oodos` commits they were built from | the `.pin` files in test/oodos/ |
+| `oogs` | `oodos`, `oocc` | `OODOS_PIN` and `OOCC_PIN`, its Makefile |
+| `oogs` | `ooe-6502` | ci/ooe-6502.pin |
+| `ooe-6502` | `ooap` | ooap/ooap.pin |
+| `oo-1` | `oocc` | tools/oocc.pin |
+| `oocs` | `oocc`, `oodos`, `oofs`, `ooe-6502`, `oogs`, a kit and the released OODOS card | [sdk/pins](../sdk/pins), what each OO-2 SDK is built from |
 
 The files hold the commits: read them there, as a table here would go stale.
 

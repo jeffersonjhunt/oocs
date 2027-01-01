@@ -10,15 +10,16 @@ The public pages are at [oneoffendeavors.com](https://oneoffendeavors.com/).
 ## The repositories
 
 The tables give no current versions: they would be out of date at the next release. A repo's latest release is
-its newest tag (`oodos-2.*`, `oocc-*`, `ooap-*`, `oo2-bios-*`); what the SDK is built from, its own version and
-its kit included, is in [sdk/pins](sdk/pins).
+its newest tag (`oodos-2.*`, `oocc-*`, `ooap-*`); the OO-2's newest BIOS is its newest kit, the highest-numbered
+folder in `ooe-6502`'s `oo2/` (`oo-2`'s `oo2-bios-*` tags stop short of it); what the SDK is built from, its own
+version and its kit included, is in [sdk/pins](sdk/pins).
 
 **The core**
 
 | Repo | What it is | State |
 |---|---|---|
 | `oo-1` | The OO-1: a W65C02S backplane computer, its cards and its ROM BIOS | 1.0, frozen: fixes only. [Page](https://oneoffendeavors.com/projects/oo-1/) |
-| `oo-2` | The OO-2: the successor, a W65C816S backplane computer (16 MB, 10.23 MHz), its design and ROM BIOS | Being designed; its kits are in `ooe-6502` ([docs/kits.md](docs/kits.md)). [Page](https://oneoffendeavors.com/projects/oo-2/) |
+| `oo-2` | The OO-2: the successor, a W65C816S backplane computer (16 MB, 10.23 MHz), its design and ROM BIOS | Runs in the emulator from its kits, which are in `ooe-6502` ([docs/kits.md](docs/kits.md)). [Page](https://oneoffendeavors.com/projects/oo-2/) |
 | `oodos` | OODOS: 1.x (CP/M 3 style, for the OO-1) and 2.x (preemptive, for the OO-2) | 1.0.1 frozen; 2.x is released as its work is done ([docs/releases.md](docs/releases.md)) |
 | `oofs` | OOFS: OODOS 2.x's crash-safe file system, as a C library and host tools | Format 1, frozen for OODOS 2.0 |
 | `ooap` | The OO-AP: a math co-processor card, its model and data | Its releases are its `ooap-*` tags |
@@ -34,7 +35,7 @@ its kit included, is in [sdk/pins](sdk/pins).
 
 | Repo | What it is | State |
 |---|---|---|
-| `oogs` | OOGS: One Off Graphics & Sound, the OO-2's shared library for games and multimedia (graphics, sound, input and timing), linked into each program | Being designed |
+| `oogs` | OOGS: One Off Graphics & Sound, the OO-2's shared library for games and multimedia (graphics, sound, input and timing), linked into each program | No tags; it reaches developers in the SDK, at `OOGS_PIN` in [sdk/pins](sdk/pins) |
 | `oogui` | OOGUI: graphical windows, controls and widgets for OO-2 desktop applications, built on OOGS | Being designed |
 
 **Supporting**
@@ -45,7 +46,7 @@ its kit included, is in [sdk/pins](sdk/pins).
 
 **Linked:** `ooamp`, the OO-Amp, an application for the OO-1.
 
-**Ports:** `DOOM`, id Software's DOOM on the OO-2; `wolf`, id Software's Wolfenstein 3D on the OO-2 (being started).
+**Ports:** `DOOM`, id Software's DOOM on the OO-2; `wolf`, id Software's Wolfenstein 3D on the OO-2.
 
 ## Writing programs for the OO-2
 
