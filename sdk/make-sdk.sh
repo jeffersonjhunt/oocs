@@ -73,10 +73,11 @@ cp "$work/oslib/os.lib" "$sdk/lib/os.lib"
 
 # OOGS by its own Makefile, given this oocc (OOCC) and the staged oodos (OODOS_SRC: the Makefile would otherwise
 # take oodos by git archive, which it needs only to build an oocc of its own)
-echo "== oogs.lib and gs.h, oogs $(short "$OOGS_PIN")"
+echo "== oogs.lib, oogs-muldiv.lib and gs.h, oogs $(short "$OOGS_PIN")"
 make -C "$src/oogs" BUILD="$work/oogs" OOCC="$oocc" OODOS_SRC="$src/oodos" all > "$work/oogs.log" 2>&1 ||
     { tail -30 "$work/oogs.log"; exit 1; }
 cp "$work/oogs/oogs.lib" "$sdk/lib/oogs.lib"
+cp "$work/oogs/oogs-muldiv.lib" "$sdk/lib/oogs-muldiv.lib"
 cp "$src/oogs/include/gs.h" "$sdk/include/gs.h"
 mkdir -p "$sdk/include/gs"
 cp "$src/oogs/include/gs/"*.h "$sdk/include/gs/"
