@@ -38,7 +38,7 @@ There is one archive for each platform: `linux-x86_64`, `linux-arm64` and `macos
 beside it. Download both, check the sum, and unpack the archive wherever you like:
 
 ```
-V=0.12.0
+V=0.13.0
 P=linux-x86_64                       # or linux-arm64, or macos-universal
 U=https://assets.oneoffendeavors.com/oo-2/sdk/$V
 curl -fLO $U/oo2-sdk-$V-$P.tar.gz
@@ -52,7 +52,29 @@ Put the `export` line in your shell's profile, or give `OO2SDK=...` to make each
 above. A Mac marks a file a browser downloads, and then won't run the SDK's tools; if that happens, clear the mark
 with `xattr -dr com.apple.quarantine $OO2SDK`.
 
-**What's new in 0.12.0.** Its compiler is oocc 1.16, with OO-AP 0.7's headers, and its emulator fits the OO-AP 0.7
+**What's new in 0.13.0.** Its card is OODOS 2.18, its compiler oocc 1.17 and its kit `oo2/0.17`, the OO-2 whose north
+bridge (revision 7) has a multiply and divide unit. What you will notice:
+
+- **`-muldiv`:** cl65's and cc65's new flag, off by default, does each multiply, divide and modulo on the north
+  bridge's unit, with the same results as without it. `cl65 -muldiv` links oocc's `muldiv.lib` itself. A program
+  built with it needs revision 7: on an older chipset it says so and ends before `main()`. The SDK's kit is
+  `oo2/0.17`, so `oo2-run` and `oo2-test` run such a program; one built without `-muldiv` runs as before, on either
+  kit.
+- **OOGS has two libraries:** `oogs.lib`, as before, and `oogs-muldiv.lib`, OOGS built with `-muldiv`, for a program
+  built with it (section 6). Name one of the two, never both.
+- **OODOS 2.18:** the OO-AP's jobs and direct mode for programs (group `$15`'s interface 2), a sound load that returns
+  at once and gives its end as an event (`snd_fstart`, the sound group's interface 4), and a system card with
+  `Applications` and `Documents` folders, sample music for `PLAY`, and oocc 1.17's compiler, assembler and linker, so
+  a C program can be built on the OO-2 itself. Its
+  [CHANGELOG](https://github.com/jeffersonjhunt/oodos/blob/main/CHANGELOG.md) has the whole list.
+- **oocc 1.17:** `-muldiv`, and `<ooap.h>`'s calls for the OO-AP's vector memory, overlays, jobs and direct mode.
+  `__OOCC__` is `0x011100`. Its [CHANGELOG](https://github.com/jeffersonjhunt/oocc/blob/main/CHANGELOG.md) has the
+  whole list.
+- **OOGS:** the OO-AP's jobs (`gs/gsa.h`: `gsa_open`, `gsa_load`, `gsa_pack` and batches), and 16.16 fixed-point
+  multiply and divide (`gs/gsf.h`: `gsf_mul`, `gsf_div`), on the unit in `oogs-muldiv.lib`. Its
+  [CHANGELOG](https://github.com/jeffersonjhunt/oogs/blob/main/CHANGELOG.md) has the whole list.
+
+**What was new in 0.12.0.** Its compiler is oocc 1.16, with OO-AP 0.7's headers, and its emulator fits the OO-AP 0.7
 card; its card is still OODOS 2.17 and its kit `oo2/0.16`. What you will notice:
 
 - **The OO-AP at 0.7:** oocc's `include/ooap/` is OO-AP 0.7's (a 44-byte job, each operand with its own element width,
@@ -236,7 +258,7 @@ from. In short:
 | In the SDK | What it is |
 |---|---|
 | `bin/cl65`, `cc65`, `ca65`, `ld65`, `ar65`, `od65` | oocc, the One Off C Compiler (C89 and much of C99: `long long`, `_Bool`, designated initializers, compound literals), with its assembler and linker |
-| `include/gs.h`, `lib/oogs.lib` | OOGS, the library for games: display, surfaces, input, draw lists, sprites, tiles, text, DMA transfers (from memory and files), sound, scaled columns and runs |
+| `include/gs.h`, `lib/oogs.lib`, `lib/oogs-muldiv.lib` | OOGS, the library for games: display, surfaces, input, draw lists, sprites, tiles, text, DMA transfers (from memory and files), sound, scaled columns and runs |
 | `include/`, `asminc/`, `lib/`, `cfg/` | the headers, the libraries and the link configs, found by the tools without any setting |
 | `bin/oo2-mkcard` | puts your programs on a copy of the OODOS card |
 | `bin/oo2-run` | boots a card in the command-line emulator |
@@ -360,6 +382,13 @@ named (or give its path, `$OO2SDK/lib/oogs.lib`). The two can be used together.
 
 ```
 $OO2SDK/bin/cl65 -t oodos -O -o build/GAME.816 src/*.c oogs.lib
+```
+
+A program built with `-muldiv` (the north bridge's multiply and divide unit, revision 7, the kit `oo2/0.17`) names
+`oogs-muldiv.lib` in its place, OOGS built the same way:
+
+```
+$OO2SDK/bin/cl65 -t oodos -O -muldiv -o build/GAME.816 src/*.c oogs-muldiv.lib
 ```
 
 ```c

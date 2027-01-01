@@ -73,10 +73,11 @@ cp "$work/oslib/os.lib" "$sdk/lib/os.lib"
 
 # OOGS by its own Makefile, given this oocc (OOCC) and the staged oodos (OODOS_SRC: the Makefile would otherwise
 # take oodos by git archive, which it needs only to build an oocc of its own)
-echo "== oogs.lib and gs.h, oogs $(short "$OOGS_PIN")"
+echo "== oogs.lib, oogs-muldiv.lib and gs.h, oogs $(short "$OOGS_PIN")"
 make -C "$src/oogs" BUILD="$work/oogs" OOCC="$oocc" OODOS_SRC="$src/oodos" all > "$work/oogs.log" 2>&1 ||
     { tail -30 "$work/oogs.log"; exit 1; }
 cp "$work/oogs/oogs.lib" "$sdk/lib/oogs.lib"
+cp "$work/oogs/oogs-muldiv.lib" "$sdk/lib/oogs-muldiv.lib"
 cp "$src/oogs/include/gs.h" "$sdk/include/gs.h"
 mkdir -p "$sdk/include/gs"
 cp "$src/oogs/include/gs/"*.h "$sdk/include/gs/"
@@ -160,14 +161,13 @@ if [ -f "$src/ooe-6502/TRADEMARKS.md" ]; then cp "$src/ooe-6502/TRADEMARKS.md" "
 else cp "$src/ooe-6502/LOGO-NOTICE.md" "$L/ooe-6502/LOGO-NOTICE.md"; fi
 cp "$src/ooe-6502/$KIT/LICENSE-CC-BY-SA-4.0.txt" "$L/kit/LICENSE-CC-BY-SA-4.0.txt"
 cp "$src/oodos/oo2/font/README.md" "$L/card/FONT-README.md"
-# The card's own licence files, as it carries them: OOBASIC's (and, on a card before OODOS 2.9, its font's), and
-# from 2.9 each font family's in /System/Fonts, its licence and ABOUT.TXT (every file there but the fonts themselves)
+# The card's own licence files, as it carries them: OOBASIC's, in its bundle BASIC.APP from OODOS 2.18 (OOBASIC.TXT,
+# and the bundle's own LICENSE.TXT), and each font family's in /System/Fonts, its licence and ABOUT.TXT (every file
+# there but the fonts themselves)
 tmp=$work/sysoof
 python3 -I "$sdk/bin/oo2-mkcard" --get "SYSTEM.OOF=$tmp"
-"$sdk/bin/oofs" "$tmp" cp ":System/Commands/LICENSE.TXT" "$L/card/OOBASIC-LICENSE.TXT"
-if "$sdk/bin/oofs" "$tmp" ls System/Commands | grep -qx LICENSE-FONT.TXT; then
-    "$sdk/bin/oofs" "$tmp" cp ":System/Commands/LICENSE-FONT.TXT" "$L/card/OOBASIC-LICENSE-FONT.TXT"
-fi
+"$sdk/bin/oofs" "$tmp" cp ":Applications/BASIC.APP/OOBASIC.TXT" "$L/card/OOBASIC-LICENSE.TXT"
+"$sdk/bin/oofs" "$tmp" cp ":Applications/BASIC.APP/LICENSE.TXT" "$L/card/BASIC-APP-LICENSE.TXT"
 if "$sdk/bin/oofs" "$tmp" ls System | grep -qx Fonts/; then
     "$sdk/bin/oofs" "$tmp" ls System/Fonts | sed -n 's|/$||p' | while IFS= read -r fam; do
         mkdir -p "$L/card/fonts/$fam" || exit 1

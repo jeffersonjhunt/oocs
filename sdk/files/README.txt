@@ -17,7 +17,8 @@ What is here
                     with gs/ (OOGS, One Off Graphics & Sound: the library for games)
   asminc/           the assembler's includes, with os.inc (OODOS's calls, for ca65)
   lib/              the libraries: oodos.lib (the C library and start-up for OODOS programs), os.lib (os.h's
-                    calls), oogs.lib (gs.h's calls), and oocc's others
+                    calls), oogs.lib (gs.h's calls), oogs-muldiv.lib (the same, for cl65 -muldiv), and oocc's
+                    others, muldiv.lib among them
   cfg/              the link configs: oodos.cfg (cl65 -t oodos), oodos-bank.cfg (--bank-align)
   bin/mkfs.oofs, oofs, fsck.oofs
                     OOFS's tools: make a volume, copy files on and off it, check it
@@ -50,6 +51,11 @@ Include OODOS's header as <os.h>, with angle brackets: cc65 looks for "os.h" onl
 folders. A program that uses OOGS includes <gs.h> and names oogs.lib after its sources:
 
     $OO2SDK/bin/cl65 -t oodos -O -o GAME.816 game.c oogs.lib
+
+Built with -muldiv (the NorthBridge's multiply and divide unit, chipset revision 7: the kit oo2/0.17), it names
+oogs-muldiv.lib in its place:
+
+    $OO2SDK/bin/cl65 -t oodos -O -muldiv -o GAME.816 game.c oogs-muldiv.lib
 
 Licences
 --------
